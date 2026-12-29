@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import FaqAccordion from './FaqAccordion'
 
 const homepageFaq = [
@@ -25,23 +27,24 @@ const homepageFaq = [
 
 export default function Faq() {
   return (
-    <section style={{ background: '#FFFFFF', padding: '120px 0' }}>
-      <div className="max-w-3xl mx-auto px-6 lg:px-8">
-        <div className="animate-on-scroll" style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
-            <div style={{ width: '40px', height: '1px', background: '#13328D' }} />
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#13328D', textTransform: 'uppercase', letterSpacing: '0.1em' }}>FAQ</span>
-            <div style={{ width: '40px', height: '1px', background: '#13328D' }} />
+    <section className="section" style={{ background: '#fff' }}>
+      <div className="shell">
+        <div className="split">
+          <div className="sticky-col">
+            <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>FAQ</span>
+            <h2 className="h-section animate-on-scroll" data-delay="1" style={{ marginBottom: '20px' }}>
+              Häufige <span className="serif text-navy">Fragen</span>
+            </h2>
+            <p className="lead animate-on-scroll" data-delay="2" style={{ marginBottom: '28px', maxWidth: '420px' }}>
+              Antworten auf die wichtigsten Fragen — ehrlich und direkt.
+            </p>
+            <Link href="/kontakt" className="link-arrow animate-on-scroll" data-delay="3">
+              Eigene Frage stellen <ArrowRight size={16} className="arrow" />
+            </Link>
           </div>
-          <h2 style={{ fontSize: 'clamp(28px, 3.5vw, 40px)', fontWeight: 800, letterSpacing: '-1.5px', color: '#111111', lineHeight: 1.1, marginBottom: '12px' }}>
-            Häufige Fragen
-          </h2>
-          <p style={{ fontSize: '16px', color: '#6B7280', lineHeight: 1.7 }}>
-            Antworten auf die wichtigsten Fragen — ehrlich und direkt.
-          </p>
-        </div>
-        <div className="animate-on-scroll">
-          <FaqAccordion items={homepageFaq} />
+          <div className="animate-on-scroll" data-delay="1">
+            <FaqAccordion items={homepageFaq} />
+          </div>
         </div>
       </div>
     </section>

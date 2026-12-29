@@ -3,23 +3,10 @@ import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ChevronDown, Menu } from 'lucide-react'
+import { ChevronDown, Menu, ArrowUpRight } from 'lucide-react'
 import MegaMenuLeistungen from './MegaMenuLeistungen'
 import MegaMenuProdukte from './MegaMenuProdukte'
 import MobileMenu from './MobileMenu'
-
-function Logo() {
-  return (
-    <Image
-      src="/twyne-logo.png"
-      alt="Twyne"
-      width={1521}
-      height={471}
-      priority
-      style={{ height: '36px', width: 'auto', display: 'block' }}
-    />
-  )
-}
 
 const navLinks = [
   { href: '/projekte', label: 'Projekte' },
@@ -43,6 +30,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20)
+    handler()
     window.addEventListener('scroll', handler, { passive: true })
     return () => window.removeEventListener('scroll', handler)
   }, [])
@@ -109,139 +97,113 @@ export default function Navbar() {
 
   const isLeistungenActive = pathname.startsWith('/leistungen')
   const isProdukteActive = pathname.startsWith('/produkte')
+  // Solid (light glass) once scrolled or while a menu is open. Over a dark hero
+  // (any element with data-hero-dark on the page) the bar is transparent with
+  // white content until then — handled in CSS via :has(), so there is no flash.
+  const solid = scrolled || leistungenOpen || produkteOpen
 
   return (
     <>
+      <style>{`
+        .tw-nav {
+          --nav-fg: #2B3147; --nav-fg-strong: #060A1C; --nav-active: #13328D; --nav-hover-bg: rgba(19,50,141,0.06); --nav-chevron: #9AA1B5;
+          position: sticky; top: 0; left: 0; right: 0; z-index: 1000; height: 68px;
+          background: rgba(255,255,255,0.82);
+          -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+          border-bottom: 1px solid rgba(228,231,240,0.9);
+          transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .tw-nav[data-scrolled="true"] { box-shadow: 0 10px 30px -18px rgba(6,10,28,0.25); }
+        .tw-nav .tw-logo-light { display: none; }
+        body:has([data-hero-dark]) .tw-nav[data-solid="false"] {
+          --nav-fg: rgba(236,240,255,0.82); --nav-fg-strong: #fff; --nav-active: #fff; --nav-hover-bg: rgba(255,255,255,0.1); --nav-chevron: rgba(236,240,255,0.5);
+          background: transparent; border-bottom-color: transparent;
+          -webkit-backdrop-filter: none; backdrop-filter: none;
+        }
+        body:has([data-hero-dark]) .tw-nav[data-solid="false"] .tw-logo-dark { display: none; }
+        body:has([data-hero-dark]) .tw-nav[data-solid="false"] .tw-logo-light { display: block; }
+        body:has([data-hero-dark]) .tw-nav[data-solid="false"] .tw-nav-cta { color: #060A1C; background: #fff; box-shadow: none; }
+
+        .tw-nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); height: 100%; display: flex; align-items: center; justify-content: space-between; }
+        .tw-nav-link {
+          display: flex; align-items: center; gap: 5px;
+          font: inherit; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em;
+          color: var(--nav-fg); padding: 9px 15px; border-radius: 999px;
+          background: transparent; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+          transition: color 0.2s ease, background 0.2s ease;
+        }
+        .tw-nav-link:hover, .tw-nav-link[data-open="true"] { color: var(--nav-fg-strong); background: var(--nav-hover-bg); }
+        .tw-nav-link[data-active="true"] { color: var(--nav-active); }
+        .tw-nav-link svg { color: var(--nav-chevron); transition: transform 0.3s ease; }
+        .tw-nav-link[data-open="true"] svg { transform: rotate(180deg); }
+        @media (max-width: 359px) { .tw-nav-cta { display: none; } }
+        @media (min-width: 768px) and (max-width: 920px) { .tw-nav-link { padding: 9px 10px; font-size: 14px; } }
+        .tw-nav-burger { padding: 10px; background: transparent; border: 0; cursor: pointer; color: var(--nav-fg-strong); align-items: center; border-radius: 12px; }
+      `}</style>
+
       <header
-        style={{
-          position: 'sticky',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          height: '68px',
-          background: 'rgba(255,255,255,0.95)',
-          backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid #F0F0F0',
-          boxShadow: scrolled
-            ? '0 4px 20px rgba(0,0,0,0.06)'
-            : '0 1px 0 rgba(0,0,0,0.04)',
-          transition: 'box-shadow 0.3s ease',
-        }}
+        className="tw-nav"
+        data-solid={solid}
+        data-scrolled={scrolled}
         onMouseLeave={handleAreaLeave}
       >
-        <div
-          className="nav-inner"
-          style={{
-            maxWidth: '1280px',
-            margin: '0 auto',
-            padding: '0 32px',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <style>{`@media (max-width: 767px) { .nav-inner { padding: 0 16px !important; } }`}</style>
+        <div className="tw-nav-inner">
           {/* Logo */}
-          <Link href="/" style={{ flexShrink: 0, textDecoration: 'none' }}>
-            <Logo />
+          <Link href="/" style={{ flexShrink: 0, textDecoration: 'none' }} aria-label="Twyne Startseite">
+            <Image
+              src="/twyne-logo.png"
+              alt="Twyne"
+              width={1521}
+              height={471}
+              priority
+              className="tw-logo-dark"
+              style={{ height: '34px', width: 'auto' }}
+            />
+            <Image
+              src="/twyne-logo-white.png"
+              alt=""
+              width={1521}
+              height={471}
+              priority
+              className="tw-logo-light"
+              style={{ height: '34px', width: 'auto' }}
+            />
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center" style={{ gap: '2px' }}>
-
-            {/* Leistungen trigger */}
+          <nav className="hidden md:flex items-center" style={{ gap: '2px' }} aria-label="Hauptnavigation">
             <button
+              type="button"
+              className="tw-nav-link"
+              data-open={leistungenOpen}
+              data-active={isLeistungenActive}
+              aria-expanded={leistungenOpen}
               onMouseEnter={handleLeistungenEnter}
               onMouseLeave={handleLeistungenLeave}
               onClick={() => setLeistungenOpen(!leistungenOpen)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                fontSize: '14px',
-                fontWeight: isLeistungenActive ? 600 : 500,
-                color: isLeistungenActive ? '#13328D' : leistungenOpen ? '#111111' : '#374151',
-                padding: '8px 16px',
-                borderRadius: '8px',
-                background: leistungenOpen ? '#F8F9FA' : 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
             >
               Leistungen
-              <ChevronDown
-                size={14}
-                style={{
-                  transform: leistungenOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.3s ease',
-                  color: isLeistungenActive ? '#13328D' : '#9CA3AF',
-                }}
-              />
+              <ChevronDown size={14} />
             </button>
 
-            {/* Produkte trigger */}
             <button
+              type="button"
+              className="tw-nav-link"
+              data-open={produkteOpen}
+              data-active={isProdukteActive}
+              aria-expanded={produkteOpen}
               onMouseEnter={handleProdukteEnter}
               onMouseLeave={handleProdukteLeave}
               onClick={() => setProdukteOpen(!produkteOpen)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                fontSize: '14px',
-                fontWeight: isProdukteActive ? 600 : 500,
-                color: isProdukteActive ? '#13328D' : produkteOpen ? '#111111' : '#374151',
-                padding: '8px 16px',
-                borderRadius: '8px',
-                background: produkteOpen ? '#F8F9FA' : 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
             >
               Produkte
-              <ChevronDown
-                size={14}
-                style={{
-                  transform: produkteOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.3s ease',
-                  color: isProdukteActive ? '#13328D' : '#9CA3AF',
-                }}
-              />
+              <ChevronDown size={14} />
             </button>
 
-            {/* Other nav links */}
             {navLinks.map((link) => {
               const isActive = pathname === link.href || pathname.startsWith(link.href + '/')
               return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  style={{
-                    fontSize: '14px',
-                    fontWeight: isActive ? 600 : 500,
-                    color: isActive ? '#13328D' : '#374151',
-                    padding: '8px 16px',
-                    borderRadius: '8px',
-                    textDecoration: 'none',
-                    transition: 'all 0.2s ease',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.color = '#111111'
-                      e.currentTarget.style.background = '#F8F9FA'
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = isActive ? '#13328D' : '#374151'
-                    e.currentTarget.style.background = 'transparent'
-                  }}
-                >
+                <Link key={link.href} href={link.href} className="tw-nav-link" data-active={isActive}>
                   {link.label}
                 </Link>
               )
@@ -250,47 +212,17 @@ export default function Navbar() {
 
           {/* Right — CTA + Mobile toggle */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Link
-              href="/anfrage"
-              className="hidden md:inline-flex items-center"
-              style={{
-                background: '#13328D',
-                color: 'white',
-                padding: '9px 20px',
-                borderRadius: '8px',
-                fontSize: '14px',
-                fontWeight: 600,
-                textDecoration: 'none',
-                transition: 'all 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#0E2570'
-                e.currentTarget.style.transform = 'translateY(-1px)'
-                e.currentTarget.style.boxShadow = '0 4px 14px rgba(19, 50, 141,0.35)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#13328D'
-                e.currentTarget.style.transform = 'translateY(0)'
-                e.currentTarget.style.boxShadow = 'none'
-              }}
-            >
-              Projekt starten
+            <Link href="/anfrage" className="btn btn-primary btn-sm tw-nav-cta">
+              Projekt starten <ArrowUpRight size={15} className="arrow" />
             </Link>
 
             <button
-              className="flex md:hidden"
+              type="button"
+              className="flex md:hidden tw-nav-burger"
               onClick={() => setMobileOpen(true)}
-              style={{
-                padding: '8px',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                color: '#111111',
-                alignItems: 'center',
-              }}
               aria-label="Menu öffnen"
             >
-              <Menu size={22} />
+              <Menu size={24} />
             </button>
           </div>
         </div>

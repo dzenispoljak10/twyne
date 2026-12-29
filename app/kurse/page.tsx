@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import Navbar from '@/components/public/Navbar'
 import Footer from '@/components/public/Footer'
+import PageHero from '@/components/public/PageHero'
 import KursInteresseForm from '@/components/public/KursInteresseForm'
-import { Search, MapPin, Globe, Check, BookOpen, Trophy, Play } from 'lucide-react'
+import { Search, MapPin, Globe, BookOpen, Trophy, Play, Clock, ArrowRight } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: 'Twyne Academy — SEO & Digital Kurse Schweiz',
@@ -17,7 +18,7 @@ const kurse = [
     gradient: 'linear-gradient(135deg, #E0E7F5 0%, #DDD6FE 100%)',
     badge: 'Anfänger',
     badgeStyle: { background: '#DCFCE7', color: '#166534' },
-    description: 'Lerne wie du deine Website bei Google auf Seite 1 bringst — ohne technisches Vorwissen. Praxisnah, auf die Schweiz zugeschnitten.',
+    description: 'Lernen Sie, wie Sie Ihre Website bei Google auf Seite 1 bringen — ohne technisches Vorwissen. Praxisnah, auf die Schweiz zugeschnitten.',
     module: ['Keyword-Recherche', 'On-Page Optimierung', 'Google Business Profile', 'Lokales SEO Schweiz'],
     dauer: 'ca. 4 Stunden',
     format: 'Video + Quiz + Zertifikat',
@@ -30,7 +31,7 @@ const kurse = [
     gradient: 'linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%)',
     badge: 'Fortgeschritten',
     badgeStyle: { background: '#FEF9C3', color: '#854D0E' },
-    description: 'Werde in deiner Region auf Google gefunden. Für Restaurants, KMU und lokale Dienstleister die mehr Laufkundschaft wollen.',
+    description: 'Werden Sie in Ihrer Region auf Google gefunden. Für Restaurants, KMU und lokale Dienstleister die mehr Laufkundschaft wollen.',
     module: ['Google Maps Optimierung', 'Bewertungen & Reputation', 'Lokale Backlinks aufbauen', 'Mehrsprachiges SEO CH'],
     dauer: 'ca. 3 Stunden',
     format: 'Video + Quiz + Zertifikat',
@@ -43,7 +44,7 @@ const kurse = [
     gradient: 'linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)',
     badge: 'Anfänger',
     badgeStyle: { background: '#DCFCE7', color: '#166534' },
-    description: 'Erstelle deine eigene professionelle Website — ohne Programmierkenntnisse. Von der Domain bis zum Launch.',
+    description: 'Erstellen Sie Ihre eigene professionelle Website — ohne Programmierkenntnisse. Von der Domain bis zum Launch.',
     module: ['Domain & Hosting einrichten', 'Design & Inhalte erstellen', 'SEO von Anfang an richtig', 'Website warten & aktualisieren'],
     dauer: 'ca. 5 Stunden',
     format: 'Video + Quiz + Zertifikat',
@@ -52,170 +53,115 @@ const kurse = [
 ]
 
 const schritte = [
-  { icon: Play, title: 'Kurs Online', desc: 'Lerne in deinem Tempo, wann und wo du willst.' },
-  { icon: BookOpen, title: 'Wissen testen', desc: 'Multiple Choice Fragen nach jedem Kapitel sichern dein Wissen.' },
-  { icon: Trophy, title: 'Zertifikat erhalten', desc: 'Beende den Kurs und erhalte dein offizielles Twyne-Zertifikat.' },
+  { icon: Play, title: 'Kurs Online', desc: 'Lernen Sie in Ihrem Tempo, wann und wo Sie wollen.' },
+  { icon: BookOpen, title: 'Wissen testen', desc: 'Multiple Choice Fragen nach jedem Kapitel sichern Ihr Wissen.' },
+  { icon: Trophy, title: 'Zertifikat erhalten', desc: 'Schliessen Sie den Kurs ab und erhalten Sie Ihr offizielles Twyne-Zertifikat.' },
 ]
 
 export default function KursePage() {
   return (
     <>
       <style>{`
-        @keyframes gridMove {
-          0% { background-position: 0 0; }
-          100% { background-position: 40px 40px; }
-        }
-        .kurs-grid { animation: gridMove 10s linear infinite; }
-        .kurs-card:hover { transform: translateY(-6px); box-shadow: 0 24px 48px rgba(0,0,0,0.08); border-color: rgba(19, 50, 141,0.2) !important; }
-        .kurs-btn:hover { background: #0E2570 !important; transform: translateY(-1px); }
+        .tw-kurs-hero .tw-pagehero-actions > * { flex: 1 1 100%; }
+        .tw-kurs-head { display: grid; grid-template-columns: 1fr; gap: 20px clamp(32px, 5vw, 80px); align-items: end; margin-bottom: clamp(36px, 5vw, 64px); }
+        @media (min-width: 1024px) { .tw-kurs-head { grid-template-columns: 1fr 1fr; } }
+
+        .tw-kurs-card { --accent-ink: color-mix(in srgb, var(--accent) 80%, #060A1C); display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+        .tw-kurs-card:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 34px 64px -34px color-mix(in srgb, var(--accent) 60%, transparent); }
+        .tw-kurs-top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: clamp(22px, 2.4vw, 30px); padding-bottom: clamp(40px, 4vw, 56px); }
+        .tw-kurs-icon { width: 60px; height: 60px; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--accent); box-shadow: 0 12px 28px -12px rgba(6,10,28,0.35); transition: transform 0.35s cubic-bezier(.2,.7,.2,1); }
+        .tw-kurs-card:hover .tw-kurs-icon { transform: rotate(-6deg) scale(1.06); }
+        .tw-kurs-badge { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+        .tw-kurs-no { position: absolute; right: clamp(22px, 2.4vw, 30px); bottom: 6px; font-family: var(--font-serif); font-style: italic; font-size: 56px; line-height: 1; color: var(--accent-ink); opacity: 0.28; }
+        .tw-kurs-body { display: flex; flex-direction: column; flex: 1; padding: clamp(22px, 2.4vw, 30px); }
+        .tw-kurs-card .check-list { gap: 10px; margin: 22px 0 0; }
+        .tw-kurs-card .check-list li { font-size: 14.5px; }
+        .tw-kurs-card .check-list li::before { background-color: var(--accent-ink); }
+        .tw-kurs-foot { margin-top: auto; padding-top: 26px; }
+        .tw-kurs-meta { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; font-weight: 600; color: #5C6378; margin: 18px 0 0; }
+        .tw-kurs-meta svg { flex-shrink: 0; margin-top: 2px; }
+        .tw-kurs-price { font-size: clamp(30px, 3vw, 38px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: #060A1C; margin: 16px 0 22px; }
+        .tw-kurs-foot .btn { width: 100%; }
+
+        .tw-kurs-steps { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 860px) { .tw-kurs-steps { grid-template-columns: repeat(3, 1fr); } }
+        .tw-kurs-step { overflow: hidden; }
+        .tw-kurs-step:hover { transform: translateY(-5px); border-color: rgba(19,50,141,0.28); box-shadow: 0 30px 60px -30px rgba(19,50,141,0.35); }
+        .tw-kurs-step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+        .tw-kurs-step-no { font-family: var(--font-serif); font-style: italic; font-size: clamp(52px, 5vw, 72px); line-height: 0.8; color: #13328D; opacity: 0.22; }
+        .tw-kurs-step-label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #13328D; margin-bottom: 8px; }
+
+        .tw-kurs-cta-wrap { background: #F5F6FA; padding: 0 clamp(12px, 2vw, 24px) clamp(12px, 2vw, 24px); }
+        .tw-kurs-cta { border-radius: clamp(24px, 3vw, 40px); padding: clamp(64px, 9vw, 128px) 0; text-align: center; background: linear-gradient(135deg, #0B1230 0%, #13328D 55%, #2A52D8 120%); }
+        .tw-kurs-cta .tw-kursform { margin-inline: auto; }
       `}</style>
 
       <Navbar />
-      <main className="pt-16">
+      <main>
 
         {/* ── HERO ──────────────────────────────────────── */}
-        <section style={{ position: 'relative', background: '#111111', padding: '96px 24px 100px', textAlign: 'center', overflow: 'hidden' }}>
-          {/* Animated grid */}
-          <div
-            className="kurs-grid"
-            style={{
-              position: 'absolute', inset: 0, pointerEvents: 'none',
-              backgroundImage: 'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)',
-              backgroundSize: '40px 40px',
-            }}
-          />
-          {/* Purple glow */}
-          <div style={{ position: 'absolute', top: '-80px', left: '50%', transform: 'translateX(-50%)', width: '600px', height: '400px', background: 'radial-gradient(ellipse, rgba(19, 50, 141,0.15) 0%, transparent 70%)', pointerEvents: 'none' }} />
-
-          <div style={{ position: 'relative', maxWidth: '720px', margin: '0 auto' }}>
-            {/* Badge */}
-            <div style={{
-              display: 'inline-block',
-              background: 'rgba(19, 50, 141,0.15)',
-              border: '1px solid rgba(19, 50, 141,0.3)',
-              color: '#4F6FBF',
-              borderRadius: '100px',
-              padding: '8px 20px',
-              fontSize: '13px',
-              fontWeight: 600,
-              marginBottom: '32px',
-            }}>
-              ✦ Twyne Academy — Coming Soon
-            </div>
-
-            <h1 style={{
-              color: 'white',
-              fontSize: 'clamp(36px, 5vw, 64px)',
-              fontWeight: 800,
-              letterSpacing: '-2px',
-              lineHeight: 1.1,
-              marginBottom: '20px',
-            }}>
-              Lerne. Wachse. Zertifiziere dich.
-            </h1>
-
-            <p style={{
-              color: '#9CA3AF',
-              fontSize: '18px',
-              maxWidth: '560px',
-              margin: '0 auto 48px',
-              lineHeight: 1.7,
-            }}>
-              Die Twyne Academy bringt professionelles Digital-Wissen direkt zu Schweizer Unternehmen.
-              Online, flexibel, praxisnah.
-            </p>
-
+        <div className="tw-kurs-hero">
+          <PageHero
+            eyebrow="Twyne Academy — Coming Soon"
+            title={<>Lernen. Wachsen. <span className="serif text-gradient">Zertifiziert</span> werden.</>}
+            lead="Die Twyne Academy bringt professionelles Digital-Wissen direkt zu Schweizer Unternehmen. Online, flexibel, praxisnah."
+            crumbs={[{ label: 'Home', href: '/' }, { label: 'Kurse' }]}
+          >
             <KursInteresseForm id="kurs-form" />
-          </div>
-        </section>
+          </PageHero>
+        </div>
 
         {/* ── KURS-KARTEN ───────────────────────────────── */}
-        <section style={{ background: 'white', padding: '80px 24px' }}>
-          <div className="max-w-7xl mx-auto">
-            <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-              <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#13328D', marginBottom: '12px' }}>
-                Geplante Kurse
-              </p>
-              <h2 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 800, color: '#111111', letterSpacing: '-1.5px', lineHeight: 1.1 }}>
-                Was dich erwartet
-              </h2>
+        <section className="section" style={{ background: '#fff' }}>
+          <div className="shell">
+            <div className="tw-kurs-head">
+              <div>
+                <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Geplante Kurse</span>
+                <h2 className="h-section animate-on-scroll" data-delay="1">
+                  Was Sie <span className="serif text-navy">erwartet</span>
+                </h2>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {kurse.map((kurs) => {
+            <div className="grid-3">
+              {kurse.map((kurs, i) => {
                 const Icon = kurs.icon
                 return (
-                  <div
+                  <article
                     key={kurs.title}
-                    className="kurs-card"
-                    style={{
-                      border: '1px solid #EFEFEF',
-                      borderRadius: '20px',
-                      overflow: 'hidden',
-                      background: 'white',
-                      transition: 'all 0.3s ease',
-                    }}
+                    className="card tw-kurs-card animate-on-scroll"
+                    data-delay={String(i + 1)}
+                    style={{ ['--accent' as string]: kurs.iconColor }}
                   >
-                    {/* Gradient top */}
-                    <div style={{ background: kurs.gradient, height: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <div style={{
-                        width: '64px', height: '64px', borderRadius: '50%', background: 'white',
-                        boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      }}>
-                        <Icon size={28} style={{ color: kurs.iconColor }} />
-                      </div>
+                    <div className="tw-kurs-top" style={{ background: kurs.gradient }}>
+                      <span className="tw-kurs-icon" aria-hidden="true"><Icon size={27} /></span>
+                      <span className="tw-kurs-badge" style={kurs.badgeStyle}>{kurs.badge}</span>
+                      <span className="tw-kurs-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                     </div>
 
-                    {/* Content */}
-                    <div style={{ padding: '28px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                        <span style={{ ...kurs.badgeStyle, fontSize: '11px', fontWeight: 600, padding: '3px 10px', borderRadius: '100px' }}>
-                          {kurs.badge}
-                        </span>
-                      </div>
+                    <div className="tw-kurs-body">
+                      <h3 className="h-card" style={{ fontSize: '22px', marginBottom: '10px' }}>{kurs.title}</h3>
+                      <p className="copy-sm">{kurs.description}</p>
 
-                      <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#111111', marginBottom: '10px', letterSpacing: '-0.3px', lineHeight: 1.3 }}>
-                        {kurs.title}
-                      </h3>
-                      <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.6, marginBottom: '0' }}>
-                        {kurs.description}
-                      </p>
-
-                      {/* Module */}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', margin: '16px 0' }}>
+                      <ul className="check-list">
                         {kurs.module.map((m) => (
-                          <div key={m} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Check size={14} style={{ color: '#13328D', flexShrink: 0 }} />
-                            <span style={{ fontSize: '13px', color: '#374151' }}>{m}</span>
-                          </div>
+                          <li key={m}>{m}</li>
                         ))}
-                      </div>
+                      </ul>
 
-                      {/* Divider + price row */}
-                      <div style={{ borderTop: '1px solid #F4F4F4', marginTop: '16px', paddingTop: '16px' }}>
-                        <p style={{ fontSize: '12px', color: '#9CA3AF', marginBottom: '4px' }}>
-                          {kurs.dauer} · {kurs.format}
+                      <div className="tw-kurs-foot">
+                        <hr className="divider" />
+                        <p className="tw-kurs-meta">
+                          <Clock size={15} aria-hidden="true" />
+                          <span>{kurs.dauer} · {kurs.format}</span>
                         </p>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px' }}>
-                          <span style={{ fontSize: '18px', fontWeight: 800, color: '#111111' }}>{kurs.preis}</span>
-                        </div>
-                        <a
-                          href="#kurs-form"
-                          className="kurs-btn"
-                          style={{
-                            display: 'block', width: '100%', textAlign: 'center', marginTop: '14px',
-                            padding: '11px', background: '#13328D', color: 'white',
-                            border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: 600,
-                            textDecoration: 'none', transition: 'background 0.2s, transform 0.2s',
-                            boxSizing: 'border-box',
-                          }}
-                        >
-                          Interesse bekunden
+                        <p className="tw-kurs-price">{kurs.preis}</p>
+                        <a href="#kurs-form" className="btn btn-primary">
+                          Interesse bekunden <ArrowRight size={16} className="arrow" aria-hidden="true" />
                         </a>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 )
               })}
             </div>
@@ -223,28 +169,28 @@ export default function KursePage() {
         </section>
 
         {/* ── WIE ES FUNKTIONIERT ───────────────────────── */}
-        <section style={{ background: '#F8F9FA', padding: '60px 24px' }}>
-          <div className="max-w-7xl mx-auto" style={{ textAlign: 'center' }}>
-            <h2 style={{ fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 800, color: '#111111', letterSpacing: '-1px', marginBottom: '48px' }}>
-              So funktioniert die Twyne Academy
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <section className="section section-paper">
+          <div className="shell">
+            <div className="tw-kurs-head">
+              <div>
+                <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Ablauf</span>
+                <h2 className="h-section animate-on-scroll" data-delay="1">
+                  So funktioniert die Twyne <span className="serif text-navy">Academy</span>
+                </h2>
+              </div>
+            </div>
+            <div className="tw-kurs-steps">
               {schritte.map((schritt, i) => {
                 const Icon = schritt.icon
                 return (
-                  <div key={schritt.title} style={{ textAlign: 'center' }}>
-                    <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#E0E7F5', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-                      <Icon size={24} style={{ color: '#13328D' }} />
+                  <div key={schritt.title} className="card tw-kurs-step animate-on-scroll" data-delay={String(i + 1)}>
+                    <div className="tw-kurs-step-top">
+                      <span className="icon-tile" aria-hidden="true"><Icon size={24} /></span>
+                      <span className="tw-kurs-step-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                     </div>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
-                      Schritt {i + 1}
-                    </div>
-                    <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#111111', marginBottom: '8px' }}>
-                      {schritt.title}
-                    </h3>
-                    <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.6 }}>
-                      {schritt.desc}
-                    </p>
+                    <div className="tw-kurs-step-label">Schritt {i + 1}</div>
+                    <h3 className="h-card" style={{ fontSize: '22px', marginBottom: '10px' }}>{schritt.title}</h3>
+                    <p className="copy">{schritt.desc}</p>
                   </div>
                 )
               })}
@@ -253,15 +199,23 @@ export default function KursePage() {
         </section>
 
         {/* ── CTA ───────────────────────────────────────── */}
-        <section style={{ background: 'linear-gradient(135deg, #13328D 0%, #0E2570 100%)', padding: '80px 24px', textAlign: 'center' }}>
-          <div style={{ maxWidth: '680px', margin: '0 auto' }}>
-            <h2 style={{ color: 'white', fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 800, letterSpacing: '-1.5px', marginBottom: '16px', lineHeight: 1.1 }}>
-              Sei dabei wenn wir launchen
-            </h2>
-            <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '16px', marginBottom: '40px', lineHeight: 1.6 }}>
-              Trage dich jetzt ein und erhalte als Erste/r Zugang zur Twyne Academy.
-            </p>
-            <KursInteresseForm id="kurs-form-bottom" />
+        <section className="tw-kurs-cta-wrap">
+          <div className="dark-surface on-dark tw-kurs-cta">
+            <div className="fx fx-aurora" />
+            <div className="fx fx-grid" />
+            <div className="fx fx-grain" />
+            <div className="shell shell-narrow">
+              <span className="chip animate-on-scroll" style={{ marginBottom: '28px' }}>Twyne Academy</span>
+              <h2 className="h-section animate-on-scroll" data-delay="1" style={{ fontSize: 'clamp(36px, 5.4vw, 72px)', marginBottom: '24px' }}>
+                Seien Sie dabei, wenn wir <span className="serif text-gradient">launchen</span>
+              </h2>
+              <p className="lead animate-on-scroll" data-delay="2" style={{ marginBottom: '40px', maxWidth: '560px', marginInline: 'auto' }}>
+                Tragen Sie sich jetzt ein und erhalten Sie als Erste/r Zugang zur Twyne Academy.
+              </p>
+              <div className="animate-on-scroll" data-delay="3">
+                <KursInteresseForm id="kurs-form-bottom" />
+              </div>
+            </div>
           </div>
         </section>
 

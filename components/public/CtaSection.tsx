@@ -1,44 +1,38 @@
-'use client'
 import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 
 export default function CtaSection() {
   return (
-    <section style={{ background: 'linear-gradient(135deg, #13328D 0%, #0E2570 100%)', padding: '120px 0', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '600px', height: '400px', background: 'radial-gradient(ellipse, rgba(255,255,255,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+    <section style={{ background: '#fff', padding: '0 clamp(12px, 2vw, 24px) clamp(12px, 2vw, 24px)' }}>
+      <style>{`
+        .tw-cta { border-radius: clamp(24px, 3vw, 40px); padding: clamp(64px, 9vw, 136px) 0; text-align: center; background: linear-gradient(135deg, #0B1230 0%, #13328D 55%, #2A52D8 120%); }
+        .tw-cta-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+        @media (max-width: 640px) { .tw-cta-actions .btn { width: 100%; } }
+      `}</style>
+      <div className="dark-surface on-dark tw-cta">
+        <div className="fx fx-aurora" />
+        <div className="fx fx-grid" />
+        <div className="fx fx-grain" />
 
-      <div className="max-w-4xl mx-auto px-6 lg:px-8 relative">
-        <div className="animate-on-scroll" style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
-          <span style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', color: 'white', borderRadius: '100px', padding: '6px 14px', fontSize: '13px', fontWeight: 500 }}>
-            ✦ Jetzt starten
-          </span>
-        </div>
+        <div className="shell shell-narrow">
+          <span className="chip animate-on-scroll" style={{ marginBottom: '28px' }}>Jetzt starten</span>
 
-        <h2 className="animate-on-scroll" style={{ fontSize: 'clamp(36px, 5vw, 64px)', fontWeight: 800, letterSpacing: '-2.5px', lineHeight: 1.05, color: '#FFFFFF', marginBottom: '20px' }}>
-          Bereit für Ihr<br />
-          <span style={{ color: 'rgba(255,255,255,0.75)' }}>nächstes Projekt?</span>
-        </h2>
+          <h2 className="h-display animate-on-scroll" data-delay="1" style={{ fontSize: 'clamp(40px, 6.4vw, 88px)', marginBottom: '24px' }}>
+            Bereit für Ihr <span className="serif text-gradient">nächstes</span> Projekt?
+          </h2>
 
-        <p className="animate-on-scroll" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '18px', marginBottom: '40px', lineHeight: 1.7 }}>
-          Kostenloses Erstgespräch — unverbindlich und in der Regel innerhalb von 24h.
-        </p>
+          <p className="lead animate-on-scroll" data-delay="2" style={{ marginBottom: '40px' }}>
+            Kostenloses Erstgespräch — unverbindlich und in der Regel innerhalb von 24h.
+          </p>
 
-        <div className="animate-on-scroll" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <Link
-            href="/anfrage"
-            style={{ background: '#FFFFFF', color: '#13328D', padding: '14px 32px', borderRadius: '10px', fontSize: '15px', fontWeight: 700, transition: 'all 0.25s ease', display: 'inline-flex', alignItems: 'center' }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.9)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.2)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = '#FFFFFF'; e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none' }}
-          >
-            Projekt anfragen
-          </Link>
-          <Link
-            href="/projekte"
-            style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.85)', padding: '14px 32px', borderRadius: '10px', fontSize: '15px', fontWeight: 600, transition: 'all 0.25s ease', display: 'inline-flex', alignItems: 'center' }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.6)'; e.currentTarget.style.color = 'white' }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.3)'; e.currentTarget.style.color = 'rgba(255,255,255,0.85)' }}
-          >
-            Projekte ansehen
-          </Link>
+          <div className="tw-cta-actions animate-on-scroll" data-delay="3">
+            <Link href="/anfrage" className="btn btn-light">
+              Projekt anfragen <ArrowRight size={17} className="arrow" />
+            </Link>
+            <Link href="/projekte" className="btn btn-ghost-dark">
+              Projekte ansehen
+            </Link>
+          </div>
         </div>
       </div>
     </section>

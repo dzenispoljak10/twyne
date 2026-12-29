@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Navbar from '@/components/public/Navbar'
 import Footer from '@/components/public/Footer'
+import PageHero from '@/components/public/PageHero'
 import { Mail, Clock, MapPin, ArrowRight } from 'lucide-react'
 import { FIRMA } from '@/lib/firma-config'
 import KontaktForm from './KontaktForm'
@@ -18,128 +19,135 @@ export default function KontaktPage() {
   return (
     <>
       <Navbar />
-      <main className="pt-16">
-        {/* Hero */}
-        <section style={{ background: '#111111', padding: '80px 0 72px' }}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#4F6FBF', marginBottom: '16px' }}>
-              Kontakt
-            </p>
-            <h1 style={{ fontSize: 'clamp(36px, 5vw, 56px)', fontWeight: 800, letterSpacing: '-2px', lineHeight: 1.05, color: '#FFFFFF', marginBottom: '16px' }}>
-              So erreichen<br />
-              <span style={{ color: '#13328D' }}>Sie uns</span>
-            </h1>
-            <p style={{ fontSize: '18px', color: '#9CA3AF', maxWidth: '480px', lineHeight: 1.7 }}>
-              Wir sind eine Digitalagentur mit Sitz in Rothrist — und arbeiten für Unternehmen in der ganzen Schweiz.
-            </p>
-          </div>
-        </section>
+      <main>
+        <PageHero
+          eyebrow="Kontakt"
+          title={<>So erreichen <span className="serif text-gradient">Sie uns</span></>}
+          lead="Wir sind eine Digitalagentur mit Sitz in Rothrist — und arbeiten für Unternehmen in der ganzen Schweiz."
+          crumbs={[{ label: 'Startseite', href: '/' }, { label: 'Kontakt' }]}
+        />
 
-        {/* Contact cards */}
-        <section style={{ background: 'white', padding: '80px 0' }}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <section className="section-tight section-paper tw-kontakt">
+          <style>{`
+            .tw-kontakt-info { display: grid; gap: 14px; }
+            .tw-kontakt-item { display: flex; align-items: flex-start; gap: 18px; padding: 22px; }
+            .tw-kontakt-item h2 { font-size: 18px; margin-bottom: 6px; }
+            .tw-kontakt-item .copy-sm { color: #4A5165; }
+            .tw-kontakt-link { display: inline-flex; align-items: center; min-height: 28px; font-size: 16px; font-weight: 700; color: #13328D; text-decoration: none; overflow-wrap: anywhere; }
+            .tw-kontakt-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+            .tw-kontakt-note { font-size: 13.5px; color: #7A8299; margin: 4px 0 0; line-height: 1.5; }
+            .tw-kontakt-formcard { padding: clamp(24px, 3.4vw, 48px); border-radius: 28px; box-shadow: 0 40px 80px -50px rgba(19, 50, 141, 0.45); }
+            .tw-kontakt-formcard .copy a { color: #13328D; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+            .tw-kontakt-banner {
+              margin-top: clamp(32px, 4vw, 56px); border-radius: clamp(24px, 3vw, 36px); padding: clamp(28px, 4.5vw, 64px);
+              background: linear-gradient(135deg, #0B1230 0%, #13328D 55%, #2A52D8 120%);
+              display: grid; gap: 28px; grid-template-columns: 1fr; align-items: center;
+            }
+            @media (min-width: 900px) { .tw-kontakt-banner { grid-template-columns: minmax(0, 1fr) auto; } }
+            @media (max-width: 640px) { .tw-kontakt-banner .btn { width: 100%; } }
+          `}</style>
 
-            {/* 3 cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" style={{ marginBottom: '64px' }}>
-              {/* Adresse */}
-              <div style={{ background: '#F8F9FA', borderRadius: '20px', padding: '36px', border: '1px solid #EFEFEF' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#E0E7F5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-                  <MapPin size={22} style={{ color: '#13328D' }} />
+          <div className="shell">
+            <div className="split">
+              {/* Contact details */}
+              <div className="tw-kontakt-info">
+                {/* Adresse */}
+                <div className="card tw-kontakt-item animate-on-scroll">
+                  <span className="icon-tile" aria-hidden="true"><MapPin size={22} /></span>
+                  <div>
+                    <h2 className="h-card">Adresse</h2>
+                    <p className="copy-sm">
+                      {FIRMA.name}<br />
+                      {FIRMA.strasse}<br />
+                      {FIRMA.plz} {FIRMA.ort}<br />
+                      {FIRMA.land}
+                    </p>
+                  </div>
                 </div>
-                <h2 style={{ fontSize: '16px', fontWeight: 700, color: '#111111', marginBottom: '10px' }}>Adresse</h2>
-                <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.7, margin: 0 }}>
-                  {FIRMA.name}<br />
-                  {FIRMA.strasse}<br />
-                  {FIRMA.plz} {FIRMA.ort}<br />
-                  {FIRMA.land}
-                </p>
+
+                {/* E-Mail */}
+                <div className="card tw-kontakt-item animate-on-scroll" data-delay="1">
+                  <span className="icon-tile" aria-hidden="true"><Mail size={22} /></span>
+                  <div>
+                    <h2 className="h-card">E-Mail</h2>
+                    <a href={`mailto:${FIRMA.email}`} className="tw-kontakt-link">
+                      {FIRMA.email}
+                    </a>
+                    <p className="tw-kontakt-note">
+                      Antwort in der Regel innerhalb von 24h.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Erreichbarkeit */}
+                <div className="card tw-kontakt-item animate-on-scroll" data-delay="2">
+                  <span className="icon-tile" aria-hidden="true"><Clock size={22} /></span>
+                  <div>
+                    <h2 className="h-card">Erreichbarkeit</h2>
+                    <p className="copy-sm">
+                      Montag – Freitag<br />
+                      08:00 – 18:00 Uhr
+                    </p>
+                    <p className="tw-kontakt-note">Schweizer Zeit (CET/CEST)</p>
+                  </div>
+                </div>
+
+                {/* Instagram */}
+                <div className="card tw-kontakt-item animate-on-scroll" data-delay="3">
+                  <span className="icon-tile" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                  </span>
+                  <div>
+                    <h2 className="h-card">Instagram</h2>
+                    <a
+                      href="https://www.instagram.com/twyne.ch"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tw-kontakt-link"
+                    >
+                      @twyne.ch
+                    </a>
+                    <p className="tw-kontakt-note">
+                      News, Projekte & Einblicke.
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              {/* E-Mail */}
-              <div style={{ background: '#F8F9FA', borderRadius: '20px', padding: '36px', border: '1px solid #EFEFEF' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#E0E7F5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-                  <Mail size={22} style={{ color: '#13328D' }} />
-                </div>
-                <h2 style={{ fontSize: '16px', fontWeight: 700, color: '#111111', marginBottom: '10px' }}>E-Mail</h2>
-                <a
-                  href={`mailto:${FIRMA.email}`}
-                  style={{ fontSize: '15px', color: '#13328D', textDecoration: 'none', fontWeight: 600 }}
-                >
-                  {FIRMA.email}
-                </a>
-                <p style={{ fontSize: '13px', color: '#9CA3AF', marginTop: '8px', marginBottom: 0 }}>
-                  Antwort in der Regel innerhalb von 24h.
-                </p>
-              </div>
-
-              {/* Erreichbarkeit */}
-              <div style={{ background: '#F8F9FA', borderRadius: '20px', padding: '36px', border: '1px solid #EFEFEF' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#E0E7F5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-                  <Clock size={22} style={{ color: '#13328D' }} />
-                </div>
-                <h2 style={{ fontSize: '16px', fontWeight: 700, color: '#111111', marginBottom: '10px' }}>Erreichbarkeit</h2>
-                <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.7, margin: 0 }}>
-                  Montag – Freitag<br />
-                  08:00 – 18:00 Uhr<br />
-                  <span style={{ fontSize: '13px', color: '#9CA3AF' }}>Schweizer Zeit (CET/CEST)</span>
-                </p>
-              </div>
-
-              {/* Instagram */}
-              <div style={{ background: '#F8F9FA', borderRadius: '20px', padding: '36px', border: '1px solid #EFEFEF' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#E0E7F5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#13328D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#13328D" stroke="none"/></svg>
-                </div>
-                <h2 style={{ fontSize: '16px', fontWeight: 700, color: '#111111', marginBottom: '10px' }}>Instagram</h2>
-                <a
-                  href="https://www.instagram.com/twyne.ch"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ fontSize: '15px', color: '#13328D', textDecoration: 'none', fontWeight: 600 }}
-                >
-                  @twyne.ch
-                </a>
-                <p style={{ fontSize: '13px', color: '#9CA3AF', marginTop: '8px', marginBottom: 0 }}>
-                  News, Projekte & Einblicke.
-                </p>
-              </div>
-            </div>
-
-            {/* Contact form + CTA banner */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-
-              {/* Left: Simple contact form */}
-              <div>
-                <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#111111', letterSpacing: '-0.5px', marginBottom: '8px' }}>
+              {/* Simple contact form */}
+              <div className="card tw-kontakt-formcard animate-on-scroll" data-delay="1">
+                <h2 className="h-sub" style={{ marginBottom: '12px' }}>
                   Schreiben Sie uns
                 </h2>
-                <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.7, marginBottom: '24px' }}>
+                <p className="copy" style={{ marginBottom: '28px' }}>
                   Für allgemeine Anfragen und Fragen — für Projektanfragen nutzen Sie bitte unser{' '}
-                  <Link href="/anfrage" style={{ color: '#13328D', textDecoration: 'none', fontWeight: 600 }}>
+                  <Link href="/anfrage">
                     Anfrageformular
                   </Link>.
                 </p>
                 <KontaktForm />
               </div>
+            </div>
 
-              {/* Right: CTA banner */}
-              <div style={{ background: 'linear-gradient(135deg, #13328D 0%, #0E2570 100%)', borderRadius: '24px', padding: '48px 40px', position: 'relative', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '400px', height: '250px', background: 'radial-gradient(ellipse, rgba(255,255,255,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-                <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgba(255,255,255,0.6)', marginBottom: '12px' }}>
+            {/* CTA banner */}
+            <div className="dark-surface on-dark tw-kontakt-banner animate-on-scroll">
+              <div className="fx fx-grid" />
+              <div className="fx fx-grain" />
+              <div>
+                <span className="eyebrow" style={{ marginBottom: '16px' }}>
                   Projekt starten
-                </p>
-                <h2 style={{ fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 800, letterSpacing: '-1px', color: 'white', marginBottom: '12px', lineHeight: 1.15 }}>
+                </span>
+                <h2 className="h-section" style={{ fontSize: 'clamp(28px, 3.6vw, 46px)', marginBottom: '12px' }}>
                   Bereit für Ihr nächstes Projekt?
                 </h2>
-                <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.7)', marginBottom: '28px', lineHeight: 1.7 }}>
+                <p className="lead">
                   Kostenlose Erstberatung — unverbindlich, Antwort innerhalb von 24h.
                 </p>
-                <Link
-                  href="/anfrage"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'white', color: '#13328D', padding: '12px 24px', borderRadius: '10px', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}
-                >
+              </div>
+              <div>
+                <Link href="/anfrage" className="btn btn-light">
                   Jetzt anfragen
-                  <ArrowRight size={15} />
+                  <ArrowRight size={17} className="arrow" aria-hidden="true" />
                 </Link>
               </div>
             </div>

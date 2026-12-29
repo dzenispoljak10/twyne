@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Manrope } from 'next/font/google'
+import { Manrope, Instrument_Serif } from 'next/font/google'
 import './globals.css'
 import ScrollObserver from '@/components/ScrollObserver'
 import FloatingCta from '@/components/FloatingCta'
@@ -9,6 +9,15 @@ const manrope = Manrope({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-manrope',
+  display: 'swap',
+})
+
+// Serif italic accent for single words in headings
+const instrument = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['italic'],
+  variable: '--font-instrument',
   display: 'swap',
 })
 
@@ -93,7 +102,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="de" className={manrope.variable}>
+    <html lang="de" className={`${manrope.variable} ${instrument.variable}`}>
       <body className="font-sans antialiased">
         <script
           type="application/ld+json"

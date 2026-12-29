@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { Shield, Zap, TrendingUp } from 'lucide-react'
 import Navbar from '@/components/public/Navbar'
 import Hero from '@/components/public/Hero'
+import ClientsMarquee from '@/components/public/ClientsMarquee'
 import FeatureRows from '@/components/public/FeatureRows'
 import Services from '@/components/public/Services'
 import ProductsSection from '@/components/public/ProductsSection'
@@ -45,38 +46,49 @@ export default function HomePage() {
       <Navbar />
       <main>
         <Hero />
-        <FeatureRows />
-        <Services />
-        <ProductsSection />
+        <ClientsMarquee />
         <Projekte />
-        <section style={{ background: 'white', padding: '80px 0' }}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-              <h2 style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 800, color: '#111111', letterSpacing: '-2px', lineHeight: 1.1, marginBottom: '16px' }}>
-                Ihre Digitalagentur. Ihr Schweizer Partner.
-              </h2>
-              <p style={{ fontSize: '17px', color: '#6B7280', maxWidth: '560px', margin: '0 auto', lineHeight: 1.7 }}>
-                Twyne steht für digitale Lösungen die funktionieren — nicht für schöne Präsentationen die in der Schublade verschwinden.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {swissItems.map((item) => {
-                const Icon = item.icon
-                return (
-                  <div key={item.title} style={{ background: '#FAFAFA', borderRadius: '20px', padding: '40px', border: '1px solid #EFEFEF' }}>
-                    <div style={{ marginBottom: '20px' }}>
-                      <Icon size={32} style={{ color: '#13328D' }} />
+        <Services />
+        <FeatureRows />
+        <ProductsSection />
+
+        <section className="section" style={{ background: '#fff' }}>
+          <div className="shell">
+            <div className="split">
+              <div className="sticky-col">
+                <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Warum Twyne</span>
+                <h2 className="h-section animate-on-scroll" data-delay="1" style={{ marginBottom: '20px' }}>
+                  Ihre Digitalagentur. Ihr <span className="serif text-navy">Schweizer</span> Partner.
+                </h2>
+                <p className="lead animate-on-scroll" data-delay="2" style={{ maxWidth: '460px' }}>
+                  Twyne steht für digitale Lösungen die funktionieren — nicht für schöne Präsentationen die in der Schublade verschwinden.
+                </p>
+              </div>
+              <div style={{ display: 'grid', gap: '16px' }}>
+                {swissItems.map((item, i) => {
+                  const Icon = item.icon
+                  return (
+                    <div
+                      key={item.title}
+                      className="card card-paper animate-on-scroll"
+                      data-delay={String(i + 1)}
+                      style={{ display: 'flex', gap: '22px', alignItems: 'flex-start' }}
+                    >
+                      <span className="icon-tile" style={{ background: '#fff' }}>
+                        <Icon size={24} />
+                      </span>
+                      <div>
+                        <h3 className="h-card" style={{ fontSize: '22px', marginBottom: '10px' }}>{item.title}</h3>
+                        <p className="copy">{item.text}</p>
+                      </div>
                     </div>
-                    <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#111111', marginBottom: '12px', letterSpacing: '-0.5px' }}>
-                      {item.title}
-                    </h3>
-                    <p style={{ fontSize: '15px', color: '#6B7280', lineHeight: 1.7 }}>{item.text}</p>
-                  </div>
-                )
-              })}
+                  )
+                })}
+              </div>
             </div>
           </div>
         </section>
+
         <Process />
         <Faq />
         <CtaSection />

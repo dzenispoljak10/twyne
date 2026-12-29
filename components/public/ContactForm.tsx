@@ -2,10 +2,8 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle } from 'lucide-react'
+import { ArrowRight, Check, CheckCircle } from 'lucide-react'
 import { anfrageSchema, type AnfrageFormData } from '@/lib/validations'
-import Button from '@/components/ui/Button'
-import Input from '@/components/ui/Input'
 
 const DIENSTLEISTUNGEN = [
   'Webseiten & Webdesign',
@@ -71,14 +69,45 @@ export default function ContactForm() {
     }
   }
 
+  const styles = (
+    <style>{`
+      .tw-cform { display: grid; gap: 20px; }
+      .tw-cform-row { display: grid; gap: 20px; grid-template-columns: 1fr; }
+      @media (min-width: 720px) { .tw-cform-row { grid-template-columns: 1fr 1fr; } }
+      .tw-cform .field[aria-invalid="true"] { border-color: #D92D20; background: #FFFBFA; }
+      .tw-cform-err { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: #B42318; }
+      .tw-cform-options { display: grid; gap: 10px; grid-template-columns: 1fr; }
+      @media (min-width: 640px) { .tw-cform-options { grid-template-columns: 1fr 1fr; } }
+      .tw-cform-option {
+        display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border-radius: 14px;
+        border: 1px solid #D5DAE8; background: #ffffff; font: inherit; font-size: 15px; font-weight: 600; color: #2B3147;
+        text-align: left; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .tw-cform-option:hover { border-color: #13328D; }
+      .tw-cform-option[aria-pressed="true"] { border-color: #13328D; background: #EEF2FF; color: #13328D; box-shadow: 0 0 0 1px #13328D inset; }
+      .tw-cform-box { width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid #B4BCD3; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: #ffffff; transition: background 0.2s ease, border-color 0.2s ease; }
+      .tw-cform-option[aria-pressed="true"] .tw-cform-box { background: #13328D; border-color: #13328D; }
+      .tw-cform-consent { display: flex; align-items: flex-start; gap: 12px; }
+      .tw-cform-consent input { width: 22px; height: 22px; margin: 1px 0 0; flex-shrink: 0; accent-color: #13328D; cursor: pointer; }
+      .tw-cform-consent label { font-size: 14.5px; line-height: 1.6; color: #4A5165; cursor: pointer; }
+      .tw-cform-consent a { color: #13328D; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+      .tw-cform-server { padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.5; color: #B42318; background: #FEF3F2; border: 1px solid #FECDCA; }
+      .tw-cform .btn[type="submit"] { width: 100%; }
+      .tw-cform .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+      .tw-cform-done { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(40px, 6vw, 72px) 0; }
+      .tw-cform-done-icon { width: 72px; height: 72px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #079455; background: #ECFDF3; border: 1px solid #ABEFC6; margin-bottom: 24px; }
+    `}</style>
+  )
+
   if (submitted) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-6">
-          <CheckCircle size={32} className="text-green-600" />
-        </div>
-        <h3 className="text-2xl font-bold text-[#111111] mb-3">Vielen Dank!</h3>
-        <p className="text-[#6B7280] max-w-md">
+      <div className="tw-cform-done" role="status">
+        {styles}
+        <span className="tw-cform-done-icon" aria-hidden="true">
+          <CheckCircle size={34} />
+        </span>
+        <h3 className="h-sub" style={{ marginBottom: '12px' }}>Vielen Dank!</h3>
+        <p className="copy" style={{ maxWidth: '460px' }}>
           Ihre Anfrage wurde erfolgreich übermittelt. Wir melden uns in der Regel innerhalb von 1–2 Werktagen bei Ihnen.
         </p>
       </div>
@@ -86,68 +115,55 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="tw-cform">
+      {styles}
       {/* Name row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Input
-          id="vorname"
-          label="Vorname *"
-          placeholder="Max"
-          error={errors.vorname?.message}
-          {...register('vorname')}
-        />
-        <Input
-          id="nachname"
-          label="Nachname *"
-          placeholder="Mustermann"
-          error={errors.nachname?.message}
-          {...register('nachname')}
-        />
+      <div className="tw-cform-row">
+        <div>
+          <label htmlFor="vorname" className="field-label">Vorname *</label>
+          <input id="vorname" className="field" placeholder="Max" aria-invalid={!!errors.vorname} {...register('vorname')} />
+          {errors.vorname?.message && <p className="tw-cform-err">{errors.vorname.message}</p>}
+        </div>
+        <div>
+          <label htmlFor="nachname" className="field-label">Nachname *</label>
+          <input id="nachname" className="field" placeholder="Mustermann" aria-invalid={!!errors.nachname} {...register('nachname')} />
+          {errors.nachname?.message && <p className="tw-cform-err">{errors.nachname.message}</p>}
+        </div>
       </div>
 
       {/* Firma */}
-      <Input
-        id="firma"
-        label="Firma *"
-        placeholder="Musterfirma AG"
-        error={errors.firma?.message}
-        {...register('firma')}
-      />
+      <div>
+        <label htmlFor="firma" className="field-label">Firma *</label>
+        <input id="firma" className="field" placeholder="Musterfirma AG" aria-invalid={!!errors.firma} {...register('firma')} />
+        {errors.firma?.message && <p className="tw-cform-err">{errors.firma.message}</p>}
+      </div>
 
       {/* Email + Telefon */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Input
-          id="email"
-          type="email"
-          label="E-Mail *"
-          placeholder="max@firma.ch"
-          error={errors.email?.message}
-          {...register('email')}
-        />
-        <Input
-          id="telefon"
-          type="tel"
-          label="Telefon *"
-          placeholder="+41 79 123 45 67"
-          error={errors.telefon?.message}
-          {...register('telefon')}
-        />
+      <div className="tw-cform-row">
+        <div>
+          <label htmlFor="email" className="field-label">E-Mail *</label>
+          <input id="email" type="email" className="field" placeholder="max@firma.ch" aria-invalid={!!errors.email} {...register('email')} />
+          {errors.email?.message && <p className="tw-cform-err">{errors.email.message}</p>}
+        </div>
+        <div>
+          <label htmlFor="telefon" className="field-label">Telefon *</label>
+          <input id="telefon" type="tel" className="field" placeholder="+41 79 123 45 67" aria-invalid={!!errors.telefon} {...register('telefon')} />
+          {errors.telefon?.message && <p className="tw-cform-err">{errors.telefon.message}</p>}
+        </div>
       </div>
 
       {/* Website */}
-      <Input
-        id="website"
-        label="Website (optional)"
-        placeholder="https://www.firma.ch"
-        {...register('website')}
-      />
+      <div>
+        <label htmlFor="website" className="field-label">Website (optional)</label>
+        <input id="website" className="field" placeholder="https://www.firma.ch" {...register('website')} />
+      </div>
 
       {/* Dienstleistungen */}
-      <div>
-        <p className="block text-sm font-semibold text-[#111111] mb-3">
+      <div role="group" aria-labelledby="dienstleistung-label">
+        <p id="dienstleistung-label" className="field-label">
           Gewünschte Dienstleistung *
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="tw-cform-options">
           {DIENSTLEISTUNGEN.map((service) => {
             const isSelected = selectedServices.includes(service)
             return (
@@ -155,22 +171,11 @@ export default function ContactForm() {
                 key={service}
                 type="button"
                 onClick={() => toggleService(service)}
-                className={`flex items-center gap-2.5 px-4 py-2.5 rounded-lg border text-sm font-medium text-left transition-all duration-200 ${
-                  isSelected
-                    ? 'border-[#13328D] bg-violet-50 text-[#13328D]'
-                    : 'border-[#E8E8ED] bg-white text-[#374151] hover:border-[#13328D]/40'
-                }`}
+                className="tw-cform-option"
+                aria-pressed={isSelected}
               >
-                <span
-                  className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center transition-all ${
-                    isSelected ? 'bg-[#13328D] border-[#13328D]' : 'border-[#D1D5DB]'
-                  }`}
-                >
-                  {isSelected && (
-                    <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                      <path d="M1 4l3 3 5-6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  )}
+                <span className="tw-cform-box" aria-hidden="true">
+                  {isSelected && <Check size={14} strokeWidth={3} />}
                 </span>
                 {service}
               </button>
@@ -178,20 +183,16 @@ export default function ContactForm() {
           })}
         </div>
         {errors.dienstleistung && (
-          <p className="mt-1.5 text-xs text-red-600">{errors.dienstleistung.message}</p>
+          <p className="tw-cform-err">{errors.dienstleistung.message}</p>
         )}
       </div>
 
       {/* Budget */}
       <div>
-        <label htmlFor="budget" className="block text-sm font-semibold text-[#111111] mb-1.5">
+        <label htmlFor="budget" className="field-label">
           Budget
         </label>
-        <select
-          id="budget"
-          className="w-full px-4 py-2.5 rounded-lg border border-[#E8E8ED] text-[#374151] text-sm focus:outline-none focus:ring-2 focus:ring-[#13328D] focus:border-transparent bg-white"
-          {...register('budget')}
-        >
+        <select id="budget" className="field" {...register('budget')}>
           <option value="">Budget wählen (optional)</option>
           {BUDGET_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -201,59 +202,52 @@ export default function ContactForm() {
 
       {/* Nachricht */}
       <div>
-        <label htmlFor="nachricht" className="block text-sm font-semibold text-[#111111] mb-1.5">
+        <label htmlFor="nachricht" className="field-label">
           Ihre Nachricht *
         </label>
         <textarea
           id="nachricht"
           rows={5}
           placeholder="Beschreiben Sie kurz Ihr Projekt, Ihre Ziele und Ihre Anforderungen..."
-          className={`w-full px-4 py-2.5 rounded-lg border text-[#374151] text-sm focus:outline-none focus:ring-2 focus:ring-[#13328D] focus:border-transparent resize-none ${
-            errors.nachricht ? 'border-red-400 bg-red-50' : 'border-[#E8E8ED] bg-white hover:border-[#6B7280]'
-          }`}
+          className="field"
+          aria-invalid={!!errors.nachricht}
           {...register('nachricht')}
         />
         {errors.nachricht && (
-          <p className="mt-1 text-xs text-red-600">{errors.nachricht.message}</p>
+          <p className="tw-cform-err">{errors.nachricht.message}</p>
         )}
       </div>
 
       {/* Datenschutz */}
-      <div className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          id="datenschutz"
-          className="mt-0.5 w-4 h-4 rounded border-[#D1D5DB] text-[#13328D] focus:ring-[#13328D]"
-          {...register('datenschutz')}
-        />
-        <label htmlFor="datenschutz" className="text-sm text-[#6B7280]">
-          Ich habe die{' '}
-          <a href="/datenschutz" className="text-[#13328D] hover:underline">
-            Datenschutzerklärung
-          </a>{' '}
-          gelesen und akzeptiert. *
-        </label>
+      <div>
+        <div className="tw-cform-consent">
+          <input type="checkbox" id="datenschutz" {...register('datenschutz')} />
+          <label htmlFor="datenschutz">
+            Ich habe die{' '}
+            <a href="/datenschutz">
+              Datenschutzerklärung
+            </a>{' '}
+            gelesen und akzeptiert. *
+          </label>
+        </div>
+        {errors.datenschutz && (
+          <p className="tw-cform-err">{errors.datenschutz.message}</p>
+        )}
       </div>
-      {errors.datenschutz && (
-        <p className="text-xs text-red-600 -mt-4">{errors.datenschutz.message}</p>
-      )}
 
       {/* Server error */}
       {serverError && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+        <div className="tw-cform-server" role="alert">
           {serverError}
         </div>
       )}
 
       {/* Submit */}
-      <Button
-        type="submit"
-        size="lg"
-        loading={isSubmitting}
-        className="w-full"
-      >
-        Anfrage senden
-      </Button>
+      <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+        {isSubmitting ? 'Anfrage senden…' : (
+          <>Anfrage senden <ArrowRight size={17} className="arrow" aria-hidden="true" /></>
+        )}
+      </button>
     </form>
   )
 }

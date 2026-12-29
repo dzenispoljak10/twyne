@@ -1,9 +1,9 @@
 'use client'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { CheckCircle } from 'lucide-react'
+import { CheckCircle, ArrowRight, Loader2 } from 'lucide-react'
 
 const schema = z.object({
   firma: z.string().min(2, 'Bitte Firma eingeben'),
@@ -22,36 +22,22 @@ interface Props {
   titel?: string
 }
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '10px 14px',
-  borderRadius: '8px',
-  border: '1px solid #E8E8ED',
-  fontSize: '14px',
-  color: '#111111',
-  background: 'white',
-  outline: 'none',
-  boxSizing: 'border-box',
-  fontFamily: 'inherit',
-}
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: '13px',
-  fontWeight: 600,
-  color: '#374151',
-  marginBottom: '6px',
-}
-
-const errorStyle: React.CSSProperties = {
-  fontSize: '12px',
-  color: '#EF4444',
-  marginTop: '4px',
-}
+const formCss = `
+  .tw-demoform { width: 100%; display: grid; gap: 18px; }
+  .tw-demoform-row { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+  .tw-demoform-error { font-size: 13px; font-weight: 600; color: #C62828; margin: 6px 0 0; }
+  .tw-demoform .field[aria-invalid="true"] { border-color: #C62828; }
+  .tw-demoform textarea.field { min-height: 110px; }
+  .tw-demoform-submit { width: 100%; margin-top: 4px; }
+  .tw-demoform-submit:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+  .tw-demoform-done { text-align: center; padding: clamp(32px, 5vw, 56px) clamp(16px, 3vw, 32px); }
+  .tw-demoform-done-icon { width: 72px; height: 72px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #13328D; background: linear-gradient(135deg, #EEF2FF 0%, #DCE5FF 100%); margin-bottom: 20px; }
+`
 
 export default function DemoAnfrageForm({ quelle, produkt, dienstleistung, titel }: Props) {
   const [submitted, setSubmitted] = useState(false)
   const [serverError, setServerError] = useState(false)
+  const uid = useId()
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -77,14 +63,15 @@ export default function DemoAnfrageForm({ quelle, produkt, dienstleistung, titel
 
   if (submitted) {
     return (
-      <div style={{ textAlign: 'center', padding: '48px 32px', background: '#F8F9FA', borderRadius: '16px' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
-          <CheckCircle size={48} style={{ color: '#13328D' }} />
-        </div>
-        <h3 style={{ fontSize: '22px', fontWeight: 700, color: '#111111', marginBottom: '12px', letterSpacing: '-0.5px' }}>
+      <div className="tw-demoform-done" role="status">
+        <style>{formCss}</style>
+        <span className="tw-demoform-done-icon" aria-hidden="true">
+          <CheckCircle size={34} />
+        </span>
+        <h3 className="h-sub" style={{ marginBottom: '12px' }}>
           Anfrage erhalten!
         </h3>
-        <p style={{ color: '#6B7280', fontSize: '15px', lineHeight: 1.6, maxWidth: '360px', margin: '0 auto' }}>
+        <p className="copy" style={{ maxWidth: '380px', margin: '0 auto' }}>
           Wir melden uns innerhalb von 24h bei Ihnen. Schauen Sie auch in Ihren Spam-Ordner.
         </p>
       </div>
@@ -92,83 +79,95 @@ export default function DemoAnfrageForm({ quelle, produkt, dienstleistung, titel
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} style={{ width: '100%' }}>
+    <form onSubmit={handleSubmit(onSubmit)} className="tw-demoform">
+      <style>{formCss}</style>
       {titel && (
-        <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#111111', marginBottom: '24px', letterSpacing: '-0.5px' }}>
+        <h3 className="h-card" style={{ fontSize: '22px', marginBottom: '6px' }}>
           {titel}
         </h3>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+      <div className="tw-demoform-row">
         <div>
-          <label style={labelStyle}>Firma *</label>
-          <input {...register('firma')} style={inputStyle} placeholder="Muster AG" />
-          {errors.firma && <p style={errorStyle}>{errors.firma.message}</p>}
+          <label className="field-label" htmlFor={`${uid}-firma`}>Firma *</label>
+          <input
+            {...register('firma')}
+            id={`${uid}-firma`}
+            className="field"
+            placeholder="Muster AG"
+            autoComplete="organization"
+            aria-invalid={errors.firma ? 'true' : undefined}
+          />
+          {errors.firma && <p className="tw-demoform-error" role="alert">{errors.firma.message}</p>}
         </div>
         <div>
-          <label style={labelStyle}>Ihr Name *</label>
-          <input {...register('ansprechperson')} style={inputStyle} placeholder="Max Muster" />
-          {errors.ansprechperson && <p style={errorStyle}>{errors.ansprechperson.message}</p>}
+          <label className="field-label" htmlFor={`${uid}-name`}>Ihr Name *</label>
+          <input
+            {...register('ansprechperson')}
+            id={`${uid}-name`}
+            className="field"
+            placeholder="Max Muster"
+            autoComplete="name"
+            aria-invalid={errors.ansprechperson ? 'true' : undefined}
+          />
+          {errors.ansprechperson && <p className="tw-demoform-error" role="alert">{errors.ansprechperson.message}</p>}
         </div>
       </div>
 
-      <div style={{ marginBottom: '16px' }}>
-        <label style={labelStyle}>E-Mail *</label>
-        <input {...register('email')} type="email" style={inputStyle} placeholder="max@muster.ch" />
-        {errors.email && <p style={errorStyle}>{errors.email.message}</p>}
+      <div>
+        <label className="field-label" htmlFor={`${uid}-email`}>E-Mail *</label>
+        <input
+          {...register('email')}
+          id={`${uid}-email`}
+          type="email"
+          className="field"
+          placeholder="max@muster.ch"
+          autoComplete="email"
+          aria-invalid={errors.email ? 'true' : undefined}
+        />
+        {errors.email && <p className="tw-demoform-error" role="alert">{errors.email.message}</p>}
       </div>
 
-      <div style={{ marginBottom: '16px' }}>
-        <label style={labelStyle}>Telefon</label>
-        <input {...register('telefon')} type="tel" style={inputStyle} placeholder="+41 79 123 45 67" />
+      <div>
+        <label className="field-label" htmlFor={`${uid}-telefon`}>Telefon</label>
+        <input
+          {...register('telefon')}
+          id={`${uid}-telefon`}
+          type="tel"
+          className="field"
+          placeholder="+41 79 123 45 67"
+          autoComplete="tel"
+        />
       </div>
 
-      <div style={{ marginBottom: '24px' }}>
-        <label style={labelStyle}>Nachricht (optional)</label>
+      <div>
+        <label className="field-label" htmlFor={`${uid}-nachricht`}>Nachricht (optional)</label>
         <textarea
           {...register('nachricht')}
+          id={`${uid}-nachricht`}
           rows={3}
-          style={{ ...inputStyle, resize: 'vertical', minHeight: '80px' }}
+          className="field"
           placeholder="Was möchten Sie umsetzen?"
         />
       </div>
 
       {serverError && (
-        <p style={{ ...errorStyle, marginBottom: '16px', fontSize: '14px' }}>
+        <p className="tw-demoform-error" role="alert" style={{ fontSize: '14px', margin: 0 }}>
           Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt an info@twyne.ch.
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        style={{
-          width: '100%',
-          background: isSubmitting ? '#4F6FBF' : '#13328D',
-          color: 'white',
-          border: 'none',
-          borderRadius: '8px',
-          padding: '12px 24px',
-          fontSize: '15px',
-          fontWeight: 600,
-          cursor: isSubmitting ? 'not-allowed' : 'pointer',
-          transition: 'all 0.2s ease',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px',
-          fontFamily: 'inherit',
-        }}
-      >
+      <button type="submit" disabled={isSubmitting} className="btn btn-primary tw-demoform-submit">
         {isSubmitting ? (
           <>
-            <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" strokeWidth="3" />
-              <path d="M12 2a10 10 0 0 1 10 10" stroke="white" strokeWidth="3" strokeLinecap="round" />
-            </svg>
+            <Loader2 size={17} className="animate-spin" aria-hidden="true" />
             Wird gesendet...
           </>
-        ) : 'Anfrage senden →'}
+        ) : (
+          <>
+            Anfrage senden <ArrowRight size={17} className="arrow" aria-hidden="true" />
+          </>
+        )}
       </button>
     </form>
   )

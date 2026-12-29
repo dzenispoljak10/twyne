@@ -1,5 +1,3 @@
-'use client'
-import { useState } from 'react'
 import { MessageSquare, FileText, Code2, Rocket } from 'lucide-react'
 
 const steps = [
@@ -10,59 +8,43 @@ const steps = [
 ]
 
 export default function Process() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
-
   return (
-    <section style={{ background: '#111111', padding: '120px 0' }}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }} className="animate-on-scroll">
-          <div style={{ width: '40px', height: '1px', background: '#13328D' }} />
-          <span style={{ fontSize: '12px', fontWeight: 600, color: '#13328D', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-            Prozess
-          </span>
+    <section className="section section-paper">
+      <style>{`
+        .tw-steps { display: grid; grid-template-columns: 1fr; gap: 16px; position: relative; }
+        @media (min-width: 720px) { .tw-steps { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1100px) {
+          .tw-steps { grid-template-columns: repeat(4, 1fr); gap: 0; }
+          .tw-steps::before { content: ''; position: absolute; left: 0; right: 0; top: 26px; height: 2px; background: linear-gradient(90deg, #13328D 0%, #3D6BFF 50%, rgba(61,107,255,0.15) 100%); border-radius: 2px; }
+          .tw-step { padding-right: 32px; }
+        }
+        .tw-step-dot { position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #13328D; border: 2px solid #13328D; box-shadow: 0 0 0 8px #F5F6FA; margin-bottom: 28px; transition: background 0.3s ease, color 0.3s ease, transform 0.3s cubic-bezier(.2,.7,.2,1); }
+        .tw-step:hover .tw-step-dot { background: #13328D; color: #fff; transform: scale(1.08); }
+        .tw-step-no { font-family: var(--font-serif); font-style: italic; font-size: 20px; color: #8A93B2; margin-bottom: 8px; }
+      `}</style>
+
+      <div className="shell">
+        <div className="split" style={{ marginBottom: 'clamp(40px, 5vw, 72px)', alignItems: 'end' }}>
+          <div>
+            <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Prozess</span>
+            <h2 className="h-section animate-on-scroll" data-delay="1">
+              So arbeiten wir <span className="serif text-navy">zusammen</span>
+            </h2>
+          </div>
+          <p className="lead animate-on-scroll" data-delay="2" style={{ maxWidth: '520px' }}>
+            Vier Schritte vom ersten Gespräch bis zum fertigen Produkt — transparent, termingerecht, ohne Überraschungen.
+          </p>
         </div>
 
-        <h2 className="animate-on-scroll" style={{ fontSize: 'clamp(32px, 4vw, 48px)', fontWeight: 800, letterSpacing: '-2px', color: '#FFFFFF', marginBottom: '16px', lineHeight: 1.1 }}>
-          So arbeiten wir zusammen
-        </h2>
-        <p className="animate-on-scroll" style={{ fontSize: '16px', color: '#6B7280', marginBottom: '48px', maxWidth: '520px', lineHeight: 1.7 }}>
-          Vier Schritte vom ersten Gespräch bis zum fertigen Produkt — transparent, termingerecht, ohne Überraschungen.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-on-scroll">
+        <div className="tw-steps">
           {steps.map((step, i) => {
-            const hovered = hoveredIndex === i
             const Icon = step.icon
             return (
-              <div
-                key={step.number}
-                onMouseEnter={() => setHoveredIndex(i)}
-                onMouseLeave={() => setHoveredIndex(null)}
-                style={{
-                  position: 'relative',
-                  padding: '32px 24px',
-                  borderRadius: '16px',
-                  border: hovered ? '1px solid rgba(19, 50, 141,0.3)' : '1px solid rgba(255,255,255,0.06)',
-                  background: hovered ? 'rgba(19, 50, 141,0.05)' : 'transparent',
-                  transition: 'all 0.3s ease',
-                  transform: hovered ? 'translateY(-4px)' : 'translateY(0)',
-                }}
-              >
-                {i < steps.length - 1 && (
-                  <div style={{ display: 'none', position: 'absolute', top: '40px', left: 'calc(100% + 12px)', right: '-12px', height: '1px', borderTop: '1px dashed rgba(255,255,255,0.1)', zIndex: 0 }} className="lg:block" />
-                )}
-                <div style={{ fontSize: '64px', fontWeight: 800, lineHeight: 1, marginBottom: '16px', color: hovered ? 'rgba(19, 50, 141,0.6)' : 'rgba(19, 50, 141,0.15)', transition: 'color 0.3s ease', userSelect: 'none' }}>
-                  {step.number}
-                </div>
-                <div style={{ marginBottom: '16px' }}>
-                  <Icon size={22} style={{ color: hovered ? '#4F6FBF' : '#13328D', transition: 'color 0.3s ease' }} />
-                </div>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#FFFFFF', marginBottom: '12px', letterSpacing: '-0.3px', lineHeight: 1.3 }}>
-                  {step.title}
-                </h3>
-                <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.6 }}>
-                  {step.description}
-                </p>
+              <div key={step.number} className="tw-step animate-on-scroll" data-delay={String(i + 1)}>
+                <span className="tw-step-dot"><Icon size={22} /></span>
+                <div className="tw-step-no">Schritt {step.number}</div>
+                <h3 className="h-card" style={{ marginBottom: '12px' }}>{step.title}</h3>
+                <p className="copy-sm">{step.description}</p>
               </div>
             )
           })}

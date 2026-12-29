@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { Users, UtensilsCrossed, LayoutDashboard, Ticket, Package } from 'lucide-react'
+import { Users, UtensilsCrossed, LayoutDashboard, Ticket, Package, ArrowRight, ArrowUpRight } from 'lucide-react'
 
 interface Props {
   isOpen: boolean
@@ -62,53 +62,19 @@ function ProduktLink({ href, Icon, name, typ, desc, iconBg, iconColor, isActive 
   isActive: boolean
 }) {
   return (
-    <Link
-      href={href}
-      style={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        gap: '16px',
-        padding: '16px',
-        borderRadius: '12px',
-        border: '1px solid transparent',
-        textDecoration: 'none',
-        background: isActive ? 'rgba(19, 50, 141,0.04)' : 'transparent',
-        transition: 'all 0.2s ease',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.background = '#F8F9FA'
-        e.currentTarget.style.borderColor = '#EFEFEF'
-        e.currentTarget.style.transform = 'translateX(4px)'
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.background = isActive ? 'rgba(19, 50, 141,0.04)' : 'transparent'
-        e.currentTarget.style.borderColor = 'transparent'
-        e.currentTarget.style.transform = 'translateX(0)'
-      }}
-    >
-      <div style={{
-        width: '44px',
-        height: '44px',
-        borderRadius: '12px',
-        background: iconBg,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}>
-        <Icon size={20} style={{ color: iconColor }} />
-      </div>
-      <div>
-        <div style={{ fontSize: '15px', fontWeight: 700, color: isActive ? '#13328D' : '#111111', marginBottom: '2px' }}>
+    <Link href={href} className="tw-mmp-item" data-active={isActive}>
+      {/* Product colours come from the data above */}
+      <span className="tw-mmp-tile" style={{ background: iconBg, color: iconColor }} aria-hidden="true">
+        <Icon size={24} />
+      </span>
+      <span className="tw-mmp-text">
+        <span className="tw-mmp-name">
           {name}
-        </div>
-        <div style={{ fontSize: '10px', fontWeight: 600, color: '#9CA3AF', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          {typ}
-        </div>
-        <div style={{ fontSize: '12px', color: '#6B7280', lineHeight: 1.4 }}>
-          {desc}
-        </div>
-      </div>
+          <span className="tw-mmp-typ">{typ}</span>
+        </span>
+        <span className="tw-mmp-desc">{desc}</span>
+      </span>
+      <ArrowUpRight size={17} className="tw-mmp-go" aria-hidden="true" />
     </Link>
   )
 }
@@ -116,130 +82,117 @@ function ProduktLink({ href, Icon, name, typ, desc, iconBg, iconColor, isActive 
 export default function MegaMenuProdukte({ isOpen, onMouseEnter, onMouseLeave, pathname }: Props) {
   return (
     <div
+      className="tw-mmp"
+      data-open={isOpen}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      style={{
-        position: 'fixed',
-        top: '68px',
-        left: 0,
-        width: '100vw',
-        background: 'white',
-        borderTop: '1px solid #F0F0F0',
-        borderBottom: '1px solid #F0F0F0',
-        boxShadow: '0 20px 40px rgba(0,0,0,0.08)',
-        zIndex: 999,
-        opacity: isOpen ? 1 : 0,
-        transform: isOpen ? 'translateY(0)' : 'translateY(-8px)',
-        pointerEvents: isOpen ? 'auto' : 'none',
-        transition: 'opacity 0.25s ease, transform 0.25s ease',
-      }}
       aria-hidden={!isOpen}
     >
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 40px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: '40px' }}>
+      <style>{`
+        .tw-mmp {
+          position: fixed; top: 68px; left: 0; right: 0; z-index: 999;
+          background: #ffffff;
+          border-top: 1px solid #E4E7F0;
+          border-radius: 0 0 32px 32px;
+          box-shadow: 0 50px 90px -40px rgba(6, 10, 28, 0.45), 0 1px 0 rgba(6, 10, 28, 0.04);
+          max-height: calc(100vh - 68px); overflow-y: auto;
+          opacity: 0; transform: translateY(-10px); visibility: hidden; pointer-events: none;
+          transition: opacity 0.25s ease, transform 0.3s cubic-bezier(.2,.7,.2,1), visibility 0s linear 0.3s;
+        }
+        .tw-mmp[data-open="true"] {
+          opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto;
+          transition: opacity 0.25s ease, transform 0.3s cubic-bezier(.2,.7,.2,1), visibility 0s;
+        }
+        .tw-mmp-inner {
+          max-width: 1280px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 32px;
+          display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: stretch;
+        }
+        .tw-mmp-label { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #9AA1B5; padding: 0 14px; margin: 0 0 8px; }
+        .tw-mmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .tw-mmp-sep { height: 1px; background: #E4E7F0; margin: 16px 14px; }
+        .tw-mmp-item {
+          display: flex; align-items: center; gap: 16px; min-height: 88px; padding: 14px;
+          border-radius: 20px; border: 1px solid transparent; text-decoration: none;
+          transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .tw-mmp-item:hover { background: #F5F6FA; border-color: #E4E7F0; }
+        .tw-mmp-item[data-active="true"] { background: rgba(19, 50, 141, 0.07); border-color: rgba(19, 50, 141, 0.16); }
+        .tw-mmp-tile { width: 56px; height: 56px; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.3s cubic-bezier(.2,.7,.2,1); }
+        .tw-mmp-item:hover .tw-mmp-tile { transform: scale(1.06) rotate(-3deg); }
+        .tw-mmp-text { min-width: 0; display: block; }
+        .tw-mmp-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: #060A1C; line-height: 1.3; }
+        .tw-mmp-item[data-active="true"] .tw-mmp-name { color: #13328D; }
+        .tw-mmp-typ { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #13328D; background: rgba(19, 50, 141, 0.06); border: 1px solid rgba(19, 50, 141, 0.14); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+        .tw-mmp-desc { display: block; margin-top: 3px; font-size: 13.5px; color: #5C6378; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tw-mmp-go { margin-left: auto; flex-shrink: 0; color: #13328D; opacity: 0; transform: translate(-4px, 4px); transition: opacity 0.2s ease, transform 0.25s cubic-bezier(.2,.7,.2,1); }
+        .tw-mmp-item:hover .tw-mmp-go { opacity: 1; transform: translate(0, 0); }
 
-          {/* Left column — intro box */}
-          <div style={{
-            background: 'linear-gradient(135deg, #111111, #1F2937)',
-            borderRadius: '16px',
-            padding: '28px',
-            display: 'flex',
-            flexDirection: 'column',
-          }}>
-            <div style={{ marginBottom: '16px' }}>
-              <Package size={48} style={{ color: 'white' }} />
-            </div>
-            <h3 style={{ color: 'white', fontSize: '20px', fontWeight: 800, marginBottom: '10px', letterSpacing: '-0.5px' }}>
-              Twyne Produkte
-            </h3>
-            <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '13px', lineHeight: 1.6, flex: 1 }}>
-              Fertige Webapplikationen & Software — sofort einsatzbereit, Swiss-Made.
-            </p>
-            <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ display: 'inline-block', background: 'rgba(19, 50, 141,0.3)', color: '#4F6FBF', borderRadius: '100px', padding: '4px 12px', fontSize: '11px', fontWeight: 600, width: 'fit-content' }}>
-                Webapplikationen
-              </span>
-              <span style={{ display: 'inline-block', background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.7)', borderRadius: '100px', padding: '4px 12px', fontSize: '11px', fontWeight: 600, width: 'fit-content' }}>
-                Desktop Software
-              </span>
-            </div>
-            <Link
-              href="/produkte"
-              style={{
-                display: 'block',
-                color: 'white',
-                fontWeight: 600,
-                fontSize: '13px',
-                marginTop: '20px',
-                paddingTop: '20px',
-                borderTop: '1px solid rgba(255,255,255,0.1)',
-                textDecoration: 'none',
-              }}
-            >
-              Alle Produkte ansehen →
-            </Link>
+        .tw-mmp-side {
+          position: relative; overflow: hidden; border-radius: 24px; padding: 26px;
+          display: flex; flex-direction: column; color: #ffffff;
+          background: linear-gradient(150deg, #060A1C 0%, #0B1230 55%, #13328D 130%);
+        }
+        .tw-mmp-side::before {
+          content: ''; position: absolute; right: -90px; top: -90px; width: 260px; height: 260px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(61, 107, 255, 0.45) 0%, transparent 70%); pointer-events: none;
+        }
+        .tw-mmp-side > * { position: relative; }
+        .tw-mmp-side-title { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #ffffff; margin: 18px 0 8px; }
+        .tw-mmp-side-text { font-size: 14px; line-height: 1.6; color: rgba(226, 232, 255, 0.78); margin: 0 0 14px; }
+        .tw-mmp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .tw-mmp-chips .chip { padding: 4px 11px; font-size: 12px; }
+        .tw-mmp-side .link-arrow { color: #ffffff; font-size: 14.5px; min-height: 44px; }
+        .tw-mmp-side-cta { margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+        .tw-mmp-side-cta p { font-size: 13px; line-height: 1.55; color: rgba(226, 232, 255, 0.78); margin: 0 0 14px; }
+        .tw-mmp-side-cta .btn { width: 100%; }
+        @media (max-width: 1099px) {
+          .tw-mmp-inner { grid-template-columns: minmax(0, 1fr) 270px; gap: 20px; }
+          .tw-mmp-grid { grid-template-columns: 1fr; gap: 4px; }
+          .tw-mmp-item { min-height: 68px; padding: 8px 12px; }
+          .tw-mmp-tile { width: 46px; height: 46px; border-radius: 14px; }
+        }
+        @media (max-width: 767px) { .tw-mmp { display: none; } }
+      `}</style>
+
+      <div className="tw-mmp-inner">
+        {/* Product rows */}
+        <div>
+          <p className="tw-mmp-label">Webapplikationen</p>
+          <div className="tw-mmp-grid">
+            {webApps.map((p) => (
+              <ProduktLink key={p.href} {...p} isActive={pathname.startsWith(p.href)} />
+            ))}
           </div>
 
-          {/* Right column — 2×2 grid with category labels */}
-          <div>
-            {/* Webapplikationen category */}
-            <div style={{
-              fontSize: '10px',
-              fontWeight: 700,
-              color: '#9CA3AF',
-              textTransform: 'uppercase',
-              letterSpacing: '0.1em',
-              padding: '0 0 4px 16px',
-              borderBottom: '1px solid #F4F4F4',
-              marginBottom: '4px',
-            }}>
-              Webapplikationen
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginBottom: '16px' }}>
-              {webApps.map((p) => (
-                <ProduktLink key={p.href} {...p} isActive={pathname.startsWith(p.href)} />
-              ))}
-            </div>
+          <div className="tw-mmp-sep" />
 
-            {/* Desktop Software category */}
-            <div style={{
-              fontSize: '10px',
-              fontWeight: 700,
-              color: '#9CA3AF',
-              textTransform: 'uppercase',
-              letterSpacing: '0.1em',
-              padding: '0 0 4px 16px',
-              borderBottom: '1px solid #F4F4F4',
-              marginBottom: '4px',
-            }}>
-              Desktop Software
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
-              {desktopApps.map((p) => (
-                <ProduktLink key={p.href} {...p} isActive={pathname.startsWith(p.href)} />
-              ))}
-            </div>
+          <p className="tw-mmp-label">Desktop Software</p>
+          <div className="tw-mmp-grid">
+            {desktopApps.map((p) => (
+              <ProduktLink key={p.href} {...p} isActive={pathname.startsWith(p.href)} />
+            ))}
           </div>
         </div>
 
-        {/* Featured bar */}
-        <div style={{
-          borderTop: '1px solid #F4F4F4',
-          marginTop: '24px',
-          paddingTop: '20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}>
-          <span style={{ fontSize: '13px', color: '#6B7280' }}>
-            ✦ Demo anfragen — kostenlos & innerhalb 24h Rückmeldung
-          </span>
-          <Link
-            href="/anfrage"
-            style={{ fontSize: '13px', fontWeight: 600, color: '#13328D', textDecoration: 'none' }}
-          >
-            Demo anfragen →
+        {/* Highlighted side column */}
+        <div className="tw-mmp-side on-dark">
+          <Package size={44} strokeWidth={1.5} aria-hidden="true" />
+          <p className="tw-mmp-side-title">Twyne Produkte</p>
+          <p className="tw-mmp-side-text">Fertige Webapplikationen & Software — sofort einsatzbereit, Swiss-Made.</p>
+          <div className="tw-mmp-chips">
+            <span className="chip">Webapplikationen</span>
+            <span className="chip">Desktop Software</span>
+          </div>
+          <Link href="/produkte" className="link-arrow">
+            Alle Produkte ansehen <ArrowRight size={16} className="arrow" aria-hidden="true" />
           </Link>
+
+          <div className="tw-mmp-side-cta">
+            <p>Demo anfragen — kostenlos & innerhalb 24h Rückmeldung</p>
+            <Link href="/anfrage" className="btn btn-light btn-sm">
+              Demo anfragen <ArrowRight size={15} className="arrow" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </div>

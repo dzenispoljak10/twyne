@@ -2,48 +2,45 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { ArrowUpRight } from 'lucide-react'
 
 export default function FloatingCta() {
   const pathname = usePathname()
   const [visible, setVisible] = useState(false)
 
+  // Appears once the visitor has scrolled past the first screen and hides again
+  // near the end of the page, where the closing call to action and footer take over
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(true), 3000)
-    return () => clearTimeout(timer)
-  }, [])
+    const handler = () => {
+      const fromBottom = document.documentElement.scrollHeight - window.scrollY - window.innerHeight
+      setVisible(window.scrollY > window.innerHeight * 0.8 && fromBottom > 900)
+    }
+    handler()
+    window.addEventListener('scroll', handler, { passive: true })
+    return () => window.removeEventListener('scroll', handler)
+  }, [pathname])
 
-  if (pathname.startsWith('/admin')) return null
+  if (pathname.startsWith('/admin') || pathname.startsWith('/anfrage') || pathname.startsWith('/upload')) return null
 
   return (
     <>
       <style>{`@media (max-width: 767px) { .floating-cta { display: none !important; } }`}</style>
       <Link
         href="/anfrage"
-        className="floating-cta"
+        className="floating-cta btn btn-primary btn-sm"
         style={{
           position: 'fixed',
-          bottom: '32px',
-          right: '32px',
-          background: '#13328D',
-          color: 'white',
-          padding: '14px 24px',
-          borderRadius: '50px',
-          fontWeight: 600,
-          fontSize: '14px',
-          boxShadow: '0 8px 24px rgba(19, 50, 141,0.4)',
+          bottom: '28px',
+          right: '28px',
           zIndex: 999,
           opacity: visible ? 1 : 0,
           transform: visible ? 'translateY(0)' : 'translateY(16px)',
-          transition: 'all 0.4s ease',
           pointerEvents: visible ? 'auto' : 'none',
-          textDecoration: 'none',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          whiteSpace: 'nowrap',
         }}
+        tabIndex={visible ? 0 : -1}
+        aria-hidden={!visible}
       >
-        Projekt starten ↗
+        Projekt starten <ArrowUpRight size={16} className="arrow" />
       </Link>
     </>
   )

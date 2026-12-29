@@ -1,6 +1,5 @@
-'use client'
 import Link from 'next/link'
-import { Users, Calendar, Inbox, Zap } from 'lucide-react'
+import { Users, Calendar, Inbox, Zap, ArrowRight } from 'lucide-react'
 import { produkteData } from '@/lib/produkte-data'
 
 const iconMap: Record<string, React.ElementType> = {
@@ -14,80 +13,52 @@ export default function ProductsSection() {
   const produkte = Object.values(produkteData)
 
   return (
-    <section style={{ background: '#111111', padding: '96px 0', position: 'relative', overflow: 'hidden' }}>
-      {/* Background decoration */}
-      <div style={{ position: 'absolute', top: '-200px', right: '-200px', width: '600px', height: '600px', background: 'radial-gradient(circle, rgba(19, 50, 141,0.06) 0%, transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '-200px', left: '-200px', width: '600px', height: '600px', background: 'radial-gradient(circle, rgba(19, 50, 141,0.04) 0%, transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
+    <section className="section dark-surface on-dark">
+      <div className="fx fx-aurora" />
+      <div className="fx fx-grain" />
+      <style>{`
+        .tw-product { display: flex; flex-direction: column; overflow: hidden; }
+        @media (min-width: 720px) { .tw-product { min-height: 300px; } }
+        .tw-product::before { content: ''; position: absolute; left: 24px; right: 24px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.55; transition: opacity 0.35s ease; }
+        .tw-product:hover::before { opacity: 1; }
+        .tw-product-icon { width: 52px; height: 52px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 28px; color: #fff; background: color-mix(in srgb, var(--accent) 34%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+        .tw-product-name { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(226,232,255,0.5); margin-bottom: 10px; }
+        .tw-product-more { margin-top: auto; padding-top: 24px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #fff; }
+        .tw-product-more .arrow { transition: transform 0.25s cubic-bezier(.2,.7,.2,1); }
+        .tw-product:hover .tw-product-more .arrow { transform: translateX(4px); }
+      `}</style>
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-8" style={{ position: 'relative' }}>
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '56px', flexWrap: 'wrap', gap: '24px' }}>
+      <div className="shell">
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '24px', marginBottom: 'clamp(36px, 5vw, 64px)' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
-              <div style={{ width: '40px', height: '1px', background: '#13328D' }} />
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#13328D', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Unsere Produkte</span>
-            </div>
-            <h2 style={{ fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-2px', lineHeight: 1.1, maxWidth: '480px' }}>
-              Software, die einfach<br />
-              <span style={{ color: '#13328D' }}>funktioniert</span>
+            <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Unsere Produkte</span>
+            <h2 className="h-section animate-on-scroll" data-delay="1" style={{ maxWidth: '640px' }}>
+              Software, die einfach <span className="serif text-gradient">funktioniert</span>
             </h2>
           </div>
-          <Link
-            href="/produkte"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 600, color: '#4F6FBF', textDecoration: 'none', flexShrink: 0 }}
-          >
-            Alle Produkte ansehen →
+          <Link href="/produkte" className="link-arrow animate-on-scroll" data-delay="2">
+            Alle Produkte ansehen <ArrowRight size={16} className="arrow" />
           </Link>
         </div>
 
-        {/* Products grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {produkte.map((produkt) => {
+        <div className="grid-4">
+          {produkte.map((produkt, i) => {
             const Icon = iconMap[produkt.slug] ?? Zap
             return (
               <Link
                 key={produkt.slug}
                 href={`/produkte/${produkt.slug}`}
-                style={{ textDecoration: 'none', display: 'block' }}
+                className="card-dark tw-product animate-on-scroll"
+                data-delay={String(i + 1)}
+                style={{ ['--accent' as string]: produkt.color === '#13328D' ? '#3D6BFF' : produkt.color }}
               >
-                <div
-                  style={{
-                    background: 'rgba(255,255,255,0.03)',
-                    borderRadius: '16px',
-                    padding: '28px',
-                    border: '1px solid rgba(255,255,255,0.06)',
-                    height: '100%',
-                    transition: 'all 0.25s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget
-                    el.style.background = 'rgba(255,255,255,0.06)'
-                    el.style.borderColor = `${produkt.color}40`
-                    el.style.transform = 'translateY(-4px)'
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget
-                    el.style.background = 'rgba(255,255,255,0.03)'
-                    el.style.borderColor = 'rgba(255,255,255,0.06)'
-                    el.style.transform = 'translateY(0)'
-                  }}
-                >
-                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: `${produkt.color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-                    <Icon size={20} style={{ color: produkt.color }} />
-                  </div>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '8px' }}>
-                    twyne {produkt.slug.charAt(0).toUpperCase() + produkt.slug.slice(1)}
-                  </div>
-                  <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#FFFFFF', marginBottom: '10px', letterSpacing: '-0.3px', lineHeight: 1.3 }}>
-                    {produkt.hero.h1Purple}
-                  </h3>
-                  <p style={{ fontSize: '13px', color: '#6B7280', lineHeight: 1.6, marginBottom: '20px' }}>
-                    {produkt.hero.tagline}
-                  </p>
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: produkt.color }}>
-                    Mehr erfahren →
-                  </div>
-                </div>
+                <span className="tw-product-icon"><Icon size={22} /></span>
+                <div className="tw-product-name">twyne {produkt.slug.charAt(0).toUpperCase() + produkt.slug.slice(1)}</div>
+                <h3 className="h-card" style={{ marginBottom: '10px' }}>{produkt.hero.h1Purple}</h3>
+                <p className="copy-sm">{produkt.hero.tagline}</p>
+                <span className="tw-product-more">
+                  Mehr erfahren <ArrowRight size={15} className="arrow" />
+                </span>
               </Link>
             )
           })}

@@ -33,210 +33,82 @@ export default function CookieBanner() {
   if (!mounted) return null
 
   return (
-    <>
+    <div
+      className="tw-cookie"
+      data-visible={visible}
+      role="dialog"
+      aria-live="polite"
+      aria-label="Cookie-Einstellungen"
+      aria-hidden={!visible}
+    >
       <style>{`
-        @keyframes twyne-cookie-in {
-          from { opacity: 0; transform: translateY(24px); }
-          to { opacity: 1; transform: translateY(0); }
+        .tw-cookie {
+          position: fixed; left: 24px; bottom: 24px; z-index: 1100;
+          width: calc(100% - 48px); max-width: 440px;
+          opacity: 0; transform: translateY(24px); visibility: hidden; pointer-events: none;
+          transition: opacity 0.4s ease, transform 0.45s cubic-bezier(.2,.7,.2,1), visibility 0s linear 0.45s;
         }
-        .twyne-cookie-card {
-          animation: twyne-cookie-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        .tw-cookie[data-visible="true"] {
+          opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto;
+          transition: opacity 0.4s ease, transform 0.45s cubic-bezier(.2,.7,.2,1), visibility 0s;
         }
-        .twyne-cookie-btn-accept:hover {
-          background: #0E2570 !important;
-          transform: translateY(-1px);
-          box-shadow: 0 6px 20px rgba(19, 50, 141,0.35) !important;
+        .tw-cookie-card {
+          position: relative; background: #ffffff; border: 1px solid #E4E7F0; border-radius: 24px; padding: 22px;
+          box-shadow: 0 40px 80px -30px rgba(6, 10, 28, 0.45), 0 8px 24px -12px rgba(19, 50, 141, 0.25);
         }
-        .twyne-cookie-btn-reject:hover {
-          background: #F4F4F6 !important;
-          color: #111111 !important;
+        .tw-cookie-close {
+          position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0;
+          display: inline-flex; align-items: center; justify-content: center;
+          background: transparent; border: 0; border-radius: 50%; cursor: pointer; color: #9AA1B5;
+          transition: background 0.2s ease, color 0.2s ease;
         }
-        .twyne-cookie-link:hover {
-          color: #0E2570 !important;
-          text-decoration: underline;
-        }
-        .twyne-cookie-close:hover {
-          background: #F4F4F6 !important;
-          color: #111111 !important;
-        }
+        .tw-cookie-close:hover { background: #F5F6FA; color: #060A1C; }
+        .tw-cookie-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-right: 40px; }
+        .tw-cookie-head .icon-tile { width: 40px; height: 40px; border-radius: 13px; }
+        .tw-cookie-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: #060A1C; margin: 0; }
+        .tw-cookie-text { margin: 0 0 18px; font-size: 14px; }
+        .tw-cookie-text a { color: #13328D; font-weight: 700; text-decoration: none; }
+        .tw-cookie-text a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .tw-cookie-actions { display: flex; gap: 10px; }
+        .tw-cookie-actions .btn { flex: 1; min-height: 46px; }
         @media (max-width: 640px) {
-          .twyne-cookie-wrap {
-            left: 12px !important;
-            right: 12px !important;
-            bottom: 12px !important;
-            max-width: none !important;
-          }
-          .twyne-cookie-card {
-            padding: 18px !important;
-          }
-          .twyne-cookie-actions {
-            flex-direction: column-reverse !important;
-            gap: 8px !important;
-          }
-          .twyne-cookie-actions > * {
-            width: 100% !important;
-          }
+          .tw-cookie { left: 12px; bottom: 12px; width: calc(100% - 24px); max-width: none; }
+          .tw-cookie-card { padding: 18px; border-radius: 20px; }
         }
       `}</style>
 
-      <div
-        className="twyne-cookie-wrap"
-        style={{
-          position: 'fixed',
-          bottom: '24px',
-          left: '24px',
-          right: 'auto',
-          maxWidth: '460px',
-          zIndex: 1100,
-          pointerEvents: visible ? 'auto' : 'none',
-          opacity: visible ? 1 : 0,
-          transform: visible ? 'translateY(0)' : 'translateY(24px)',
-          transition: 'opacity 0.35s ease, transform 0.35s ease',
-        }}
-        role="dialog"
-        aria-live="polite"
-        aria-label="Cookie-Einstellungen"
-        aria-hidden={!visible}
-      >
-        <div
-          className="twyne-cookie-card"
-          style={{
-            background: '#FFFFFF',
-            border: '1px solid #E8E8ED',
-            borderRadius: '16px',
-            padding: '22px 22px 20px',
-            boxShadow: '0 20px 50px rgba(17, 17, 17, 0.12), 0 4px 12px rgba(17, 17, 17, 0.05)',
-            position: 'relative',
-          }}
+      <div className="tw-cookie-card">
+        <button
+          type="button"
+          onClick={() => decide('rejected')}
+          className="tw-cookie-close"
+          aria-label="Banner schliessen"
         >
-          <button
-            onClick={() => decide('rejected')}
-            className="twyne-cookie-close"
-            aria-label="Banner schliessen"
-            style={{
-              position: 'absolute',
-              top: '12px',
-              right: '12px',
-              width: '28px',
-              height: '28px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'transparent',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              color: '#9CA3AF',
-              transition: 'all 0.2s ease',
-              padding: 0,
-            }}
-          >
-            <X size={16} />
+          <X size={18} aria-hidden="true" />
+        </button>
+
+        <div className="tw-cookie-head">
+          <span className="icon-tile" aria-hidden="true">
+            <Cookie size={20} strokeWidth={2.2} />
+          </span>
+          <h2 className="tw-cookie-title">Cookies & Datenschutz</h2>
+        </div>
+
+        <p className="copy-sm tw-cookie-text">
+          Wir verwenden Cookies, um die Website-Funktionalität sicherzustellen und unser Angebot zu verbessern. Details finden Sie in unserer{' '}
+          <Link href="/datenschutz">Datenschutzerklärung</Link>
+          .
+        </p>
+
+        <div className="tw-cookie-actions">
+          <button type="button" onClick={() => decide('rejected')} className="btn btn-ghost btn-sm">
+            Ablehnen
           </button>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #13328D 0%, #4F6FBF 100%)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'white',
-                flexShrink: 0,
-                boxShadow: '0 4px 12px rgba(19, 50, 141,0.3)',
-              }}
-            >
-              <Cookie size={17} strokeWidth={2.2} />
-            </div>
-            <h2
-              style={{
-                fontSize: '15px',
-                fontWeight: 700,
-                color: '#111111',
-                margin: 0,
-                letterSpacing: '-0.2px',
-              }}
-            >
-              Cookies & Datenschutz
-            </h2>
-          </div>
-
-          <p
-            style={{
-              fontSize: '13.5px',
-              color: '#4B5563',
-              lineHeight: 1.6,
-              margin: '0 0 16px',
-            }}
-          >
-            Wir verwenden Cookies, um die Website-Funktionalität sicherzustellen und unser Angebot zu verbessern. Details findest du in unserer{' '}
-            <Link
-              href="/datenschutz"
-              className="twyne-cookie-link"
-              style={{
-                color: '#13328D',
-                fontWeight: 600,
-                textDecoration: 'none',
-                transition: 'color 0.2s',
-              }}
-            >
-              Datenschutzerklärung
-            </Link>
-            .
-          </p>
-
-          <div
-            className="twyne-cookie-actions"
-            style={{
-              display: 'flex',
-              gap: '10px',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <button
-              onClick={() => decide('rejected')}
-              className="twyne-cookie-btn-reject"
-              style={{
-                background: 'transparent',
-                color: '#6B7280',
-                border: '1px solid #E8E8ED',
-                padding: '10px 18px',
-                borderRadius: '10px',
-                fontSize: '13.5px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                fontFamily: 'inherit',
-              }}
-            >
-              Ablehnen
-            </button>
-            <button
-              onClick={() => decide('accepted')}
-              className="twyne-cookie-btn-accept"
-              style={{
-                background: '#13328D',
-                color: 'white',
-                border: 'none',
-                padding: '10px 20px',
-                borderRadius: '10px',
-                fontSize: '13.5px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                fontFamily: 'inherit',
-                boxShadow: '0 4px 14px rgba(19, 50, 141,0.25)',
-              }}
-            >
-              Akzeptieren
-            </button>
-          </div>
+          <button type="button" onClick={() => decide('accepted')} className="btn btn-primary btn-sm">
+            Akzeptieren
+          </button>
         </div>
       </div>
-    </>
+    </div>
   )
 }

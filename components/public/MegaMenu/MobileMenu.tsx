@@ -1,8 +1,8 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { X, ChevronDown, Globe, Layout, Code2, FileEdit, Sparkles, TrendingUp, Search, Users, Calendar, Inbox, Zap } from 'lucide-react'
+import { X, ChevronDown, ArrowRight, ArrowUpRight, Globe, Layout, Code2, FileEdit, Sparkles, TrendingUp, Search, Users, Calendar, Inbox, Zap } from 'lucide-react'
 
 const subLinks = [
   { href: '/leistungen/webseiten', Icon: Globe, name: 'Webseiten & Design' },
@@ -23,255 +23,194 @@ interface Props {
 function Logo() {
   return (
     <Image
-      src="/twyne-logo.png"
+      src="/twyne-logo-white.png"
       alt="Twyne"
       width={1521}
       height={471}
-      style={{ height: '32px', width: 'auto', display: 'block' }}
+      style={{ height: '34px', width: 'auto', display: 'block' }}
     />
   )
 }
 
 const produktLinks = [
-  { href: '/produkte/club', Icon: Users, name: 'twyne Club', color: '#13328D' },
-  { href: '/produkte/table', Icon: Calendar, name: 'twyne Table', color: '#059669' },
-  { href: '/produkte/desk', Icon: Inbox, name: 'twyne Desk', color: '#0EA5E9' },
-  { href: '/produkte/flow', Icon: Zap, name: 'twyne Flow', color: '#F59E0B' },
+  { href: '/produkte/club', Icon: Users, name: 'twyne Club' },
+  { href: '/produkte/table', Icon: Calendar, name: 'twyne Table' },
+  { href: '/produkte/desk', Icon: Inbox, name: 'twyne Desk' },
+  { href: '/produkte/flow', Icon: Zap, name: 'twyne Flow' },
+]
+
+const mainLinks = [
+  { href: '/projekte', label: 'Projekte' },
+  { href: '/ueber-uns', label: 'Über uns' },
+  { href: '/kontakt', label: 'Kontakt' },
 ]
 
 export default function MobileMenu({ isOpen, onClose, pathname }: Props) {
   const [leistungenOpen, setLeistungenOpen] = useState(false)
   const [produkteOpen, setProdukteOpen] = useState(false)
 
-  const linkStyle = (href: string): React.CSSProperties => ({
-    display: 'block',
-    fontSize: '18px',
-    fontWeight: 600,
-    color: pathname === href || pathname.startsWith(href + '/') ? '#13328D' : '#111111',
-    padding: '16px 0',
-    borderBottom: '1px solid #F4F4F4',
-    textDecoration: 'none',
-  })
+  useEffect(() => {
+    if (!isOpen) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [isOpen, onClose])
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        onClick={onClose}
-        style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0,0,0,0.2)',
-          zIndex: 997,
-          opacity: isOpen ? 1 : 0,
-          pointerEvents: isOpen ? 'auto' : 'none',
-          transition: 'opacity 0.3s ease',
-        }}
-      />
+    <div
+      className="tw-mob dark-surface on-dark"
+      data-open={isOpen}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      aria-hidden={!isOpen}
+    >
+      <style>{`
+        .tw-mob {
+          position: fixed; inset: 0; z-index: 1001;
+          display: flex; flex-direction: column;
+          height: 100vh; height: 100dvh;
+          opacity: 0; transform: translateY(-12px); visibility: hidden; pointer-events: none;
+          transition: opacity 0.3s ease, transform 0.35s cubic-bezier(.2,.7,.2,1), visibility 0s linear 0.35s;
+        }
+        .tw-mob[data-open="true"] {
+          opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto;
+          transition: opacity 0.3s ease, transform 0.35s cubic-bezier(.2,.7,.2,1), visibility 0s;
+        }
+        .tw-mob-head { flex-shrink: 0; height: 68px; padding: 0 clamp(16px, 4vw, 40px); display: flex; align-items: center; justify-content: space-between; }
+        .tw-mob-close {
+          width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+          color: #ffffff; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); cursor: pointer;
+          transition: background 0.2s ease, transform 0.3s cubic-bezier(.2,.7,.2,1);
+        }
+        .tw-mob-close:hover { background: rgba(255, 255, 255, 0.16); transform: rotate(90deg); }
+        .tw-mob-nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px clamp(20px, 5vw, 40px) 24px; }
+        .tw-mob-row { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .tw-mob-link {
+          width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+          min-height: 68px; padding: 14px 0; background: none; border: 0; cursor: pointer; text-align: left; text-decoration: none;
+          font: inherit; font-size: clamp(28px, 8vw, 36px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1;
+          color: #ffffff; transition: color 0.2s ease;
+        }
+        .tw-mob-link[data-active="true"] { color: #8FB0FF; }
+        .tw-mob-link svg { flex-shrink: 0; color: rgba(226, 232, 255, 0.5); transition: transform 0.3s cubic-bezier(.2,.7,.2,1), color 0.2s ease; }
+        .tw-mob-link[aria-expanded="true"] svg { transform: rotate(180deg); color: #ffffff; }
+        a.tw-mob-link:hover svg { transform: translate(3px, -3px); color: #ffffff; }
+        .tw-mob-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s cubic-bezier(.2,.7,.2,1); }
+        .tw-mob-sub[data-open="true"] { grid-template-rows: 1fr; }
+        .tw-mob-sub > div { overflow: hidden; visibility: hidden; transition: visibility 0s linear 0.35s; }
+        .tw-mob-sub[data-open="true"] > div { visibility: visible; transition: visibility 0s; }
+        .tw-mob-sublist { display: grid; gap: 2px; padding: 2px 0 18px; }
+        .tw-mob-sublink {
+          display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 6px 8px; border-radius: 16px;
+          font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; color: rgba(236, 240, 255, 0.86); text-decoration: none;
+          transition: background 0.2s ease, color 0.2s ease;
+        }
+        .tw-mob-sublink:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+        .tw-mob-sublink[data-active="true"] { background: rgba(143, 176, 255, 0.14); color: #ffffff; }
+        .tw-mob-sublink .icon-tile { width: 40px; height: 40px; border-radius: 12px; }
+        .tw-mob-all { min-height: 48px; padding: 0 8px; margin-top: 4px; }
+        .tw-mob-foot { flex-shrink: 0; padding: 16px clamp(20px, 5vw, 40px) calc(20px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, 0.1); background: rgba(6, 10, 28, 0.6); }
+        .tw-mob-foot .btn { width: 100%; min-height: 56px; font-size: 16px; }
+      `}</style>
+      <div className="fx fx-aurora" />
+      <div className="fx fx-grain" />
 
-      {/* Drawer */}
-      <div
-        style={{
-          position: 'fixed',
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: 'min(360px, 100vw)',
-          background: 'white',
-          zIndex: 998,
-          padding: '20px 24px 32px',
-          overflowY: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
-          transition: 'transform 0.3s ease',
-          boxShadow: '-20px 0 40px rgba(0,0,0,0.1)',
-        }}
-      >
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-          <Link href="/" onClick={onClose}>
-            <Logo />
-          </Link>
-          <button
-            onClick={onClose}
-            style={{ padding: '8px', background: '#F4F4F6', borderRadius: '8px', border: 'none', cursor: 'pointer', color: '#111111', display: 'flex', alignItems: 'center' }}
-            aria-label="Menu schliessen"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* Nav links */}
-        <nav style={{ flex: 1 }}>
-          {/* Leistungen with expand */}
-          <div style={{ borderBottom: '1px solid #F4F4F4' }}>
-            <button
-              onClick={() => setLeistungenOpen(!leistungenOpen)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: '18px',
-                fontWeight: 600,
-                color: pathname.startsWith('/leistungen') ? '#13328D' : '#111111',
-                padding: '16px 0',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                textAlign: 'left',
-              }}
-            >
-              Leistungen
-              <ChevronDown
-                size={18}
-                style={{
-                  color: '#9CA3AF',
-                  transform: leistungenOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.25s ease',
-                }}
-              />
-            </button>
-            <div style={{
-              maxHeight: leistungenOpen ? '500px' : '0',
-              overflow: 'hidden',
-              transition: 'max-height 0.3s ease',
-            }}>
-              <div style={{ paddingBottom: '8px' }}>
-                {subLinks.map(({ href, Icon, name }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={onClose}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      paddingLeft: '20px',
-                      paddingTop: '10px',
-                      paddingBottom: '10px',
-                      fontSize: '15px',
-                      color: pathname.startsWith(href) ? '#13328D' : '#6B7280',
-                      textDecoration: 'none',
-                      fontWeight: 500,
-                    }}
-                  >
-                    <Icon size={16} style={{ color: pathname.startsWith(href) ? '#13328D' : '#9CA3AF', flexShrink: 0 }} />
-                    {name}
-                  </Link>
-                ))}
-                <Link
-                  href="/leistungen"
-                  onClick={onClose}
-                  style={{
-                    display: 'block',
-                    paddingLeft: '20px',
-                    paddingTop: '10px',
-                    paddingBottom: '10px',
-                    fontSize: '13px',
-                    color: '#13328D',
-                    textDecoration: 'none',
-                    fontWeight: 600,
-                  }}
-                >
-                  Alle Leistungen ansehen →
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Produkte with expand */}
-          <div style={{ borderBottom: '1px solid #F4F4F4' }}>
-            <button
-              onClick={() => setProdukteOpen(!produkteOpen)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: '18px',
-                fontWeight: 600,
-                color: pathname.startsWith('/produkte') ? '#13328D' : '#111111',
-                padding: '16px 0',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                textAlign: 'left',
-              }}
-            >
-              Produkte
-              <ChevronDown
-                size={18}
-                style={{
-                  color: '#9CA3AF',
-                  transform: produkteOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.25s ease',
-                }}
-              />
-            </button>
-            <div style={{ maxHeight: produkteOpen ? '300px' : '0', overflow: 'hidden', transition: 'max-height 0.3s ease' }}>
-              <div style={{ paddingBottom: '8px' }}>
-                {produktLinks.map(({ href, Icon, name, color }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={onClose}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      paddingLeft: '20px',
-                      paddingTop: '10px',
-                      paddingBottom: '10px',
-                      fontSize: '15px',
-                      color: pathname.startsWith(href) ? color : '#6B7280',
-                      textDecoration: 'none',
-                      fontWeight: 500,
-                    }}
-                  >
-                    <Icon size={16} style={{ color: pathname.startsWith(href) ? color : '#9CA3AF', flexShrink: 0 }} />
-                    {name}
-                  </Link>
-                ))}
-                <Link
-                  href="/produkte"
-                  onClick={onClose}
-                  style={{ display: 'block', paddingLeft: '20px', paddingTop: '10px', paddingBottom: '10px', fontSize: '13px', color: '#13328D', textDecoration: 'none', fontWeight: 600 }}
-                >
-                  Alle Produkte ansehen →
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <Link href="/projekte" onClick={onClose} style={linkStyle('/projekte')}>Projekte</Link>
-          <Link href="/ueber-uns" onClick={onClose} style={linkStyle('/ueber-uns')}>Über uns</Link>
-          <Link href="/kontakt" onClick={onClose} style={linkStyle('/kontakt')}>Kontakt</Link>
-        </nav>
-
-        {/* Bottom CTA */}
-        <div style={{ paddingTop: '24px' }}>
-          <Link
-            href="/anfrage"
-            onClick={onClose}
-            style={{
-              display: 'block',
-              width: '100%',
-              textAlign: 'center',
-              background: '#13328D',
-              color: 'white',
-              padding: '16px',
-              borderRadius: '12px',
-              fontWeight: 700,
-              fontSize: '16px',
-              textDecoration: 'none',
-            }}
-          >
-            Projekt starten
-          </Link>
-        </div>
+      {/* Header */}
+      <div className="tw-mob-head">
+        <Link href="/" onClick={onClose} aria-label="Twyne Startseite">
+          <Logo />
+        </Link>
+        <button type="button" onClick={onClose} className="tw-mob-close" aria-label="Menu schliessen">
+          <X size={22} aria-hidden="true" />
+        </button>
       </div>
-    </>
+
+      {/* Nav links */}
+      <nav className="tw-mob-nav" aria-label="Mobile Navigation">
+        {/* Leistungen with expand */}
+        <div className="tw-mob-row">
+          <button
+            type="button"
+            className="tw-mob-link"
+            data-active={pathname.startsWith('/leistungen')}
+            aria-expanded={leistungenOpen}
+            aria-controls="tw-mob-leistungen"
+            onClick={() => setLeistungenOpen(!leistungenOpen)}
+          >
+            Leistungen
+            <ChevronDown size={24} aria-hidden="true" />
+          </button>
+          <div className="tw-mob-sub" id="tw-mob-leistungen" data-open={leistungenOpen}>
+            <div>
+              <div className="tw-mob-sublist">
+                {subLinks.map(({ href, Icon, name }) => (
+                  <Link key={href} href={href} onClick={onClose} className="tw-mob-sublink" data-active={pathname.startsWith(href)}>
+                    <span className="icon-tile" aria-hidden="true"><Icon size={18} /></span>
+                    {name}
+                  </Link>
+                ))}
+                <Link href="/leistungen" onClick={onClose} className="link-arrow tw-mob-all">
+                  Alle Leistungen ansehen <ArrowRight size={16} className="arrow" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Produkte with expand */}
+        <div className="tw-mob-row">
+          <button
+            type="button"
+            className="tw-mob-link"
+            data-active={pathname.startsWith('/produkte')}
+            aria-expanded={produkteOpen}
+            aria-controls="tw-mob-produkte"
+            onClick={() => setProdukteOpen(!produkteOpen)}
+          >
+            Produkte
+            <ChevronDown size={24} aria-hidden="true" />
+          </button>
+          <div className="tw-mob-sub" id="tw-mob-produkte" data-open={produkteOpen}>
+            <div>
+              <div className="tw-mob-sublist">
+                {produktLinks.map(({ href, Icon, name }) => (
+                  <Link key={href} href={href} onClick={onClose} className="tw-mob-sublink" data-active={pathname.startsWith(href)}>
+                    <span className="icon-tile" aria-hidden="true"><Icon size={18} /></span>
+                    {name}
+                  </Link>
+                ))}
+                <Link href="/produkte" onClick={onClose} className="link-arrow tw-mob-all">
+                  Alle Produkte ansehen <ArrowRight size={16} className="arrow" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {mainLinks.map(({ href, label }) => (
+          <div key={href} className="tw-mob-row">
+            <Link
+              href={href}
+              onClick={onClose}
+              className="tw-mob-link"
+              data-active={pathname === href || pathname.startsWith(href + '/')}
+            >
+              {label}
+              <ArrowUpRight size={24} aria-hidden="true" />
+            </Link>
+          </div>
+        ))}
+      </nav>
+
+      {/* Bottom CTA */}
+      <div className="tw-mob-foot">
+        <Link href="/anfrage" onClick={onClose} className="btn btn-light">
+          Projekt starten <ArrowRight size={18} className="arrow" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
   )
 }

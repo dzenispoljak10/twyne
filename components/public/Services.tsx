@@ -1,83 +1,70 @@
-'use client'
 import Link from 'next/link'
-import { useState } from 'react'
-import { Globe, AppWindow, Code2, FileCode2, Brain, Zap, Search } from 'lucide-react'
+import { Globe, AppWindow, Code2, FileCode2, Brain, Zap, Search, ArrowUpRight } from 'lucide-react'
 
 const services = [
-  { id: '01', icon: Globe, title: 'Webseiten & Webdesign', description: 'Moderne, schnelle Websites die bei Google gefunden werden. Mobile-first, SEO-optimiert, mit CMS.', href: '/leistungen/webseiten' },
-  { id: '02', icon: AppWindow, title: 'Webapplikationen', description: 'Massgeschneiderte Web-Plattformen und SaaS-Lösungen. React, Next.js, skalierbar.', href: '/leistungen/webapplikationen' },
-  { id: '03', icon: Code2, title: 'Softwareentwicklung', description: 'Individuelle Software für Windows & Mac. Exakt auf Ihre Prozesse zugeschnitten.', href: '/leistungen/software' },
-  { id: '04', icon: FileCode2, title: 'CMS-Lösungen', description: 'Inhalte selbst pflegen ohne technische Kenntnisse. WordPress, Headless CMS, massgeschneidert.', href: '/leistungen/cms' },
-  { id: '05', icon: Brain, title: 'KI-Beratung', description: 'KI pragmatisch einsetzen. ChatGPT, Claude, Automatisierung — DSGVO-konform.', href: '/leistungen/ki-beratung' },
-  { id: '06', icon: Zap, title: 'Digitale Transformation', description: 'Von der Strategie bis zur Umsetzung. Schrittweise, messbar, ohne Disruption.', href: '/leistungen/digitale-transformation' },
-  { id: '07', icon: Search, title: 'SEO & Sichtbarkeit', description: 'Google Seite 1 für Ihr Business. Technisches SEO, Content, lokale Optimierung.', href: '/leistungen/seo' },
+  { id: '01', icon: Globe, title: 'Webseiten & Webdesign', description: 'Moderne, schnelle Websites die bei Google gefunden werden. Mobile-first, SEO-optimiert, mit CMS.', href: '/leistungen/webseiten', span: 'span-3' },
+  { id: '02', icon: AppWindow, title: 'Webapplikationen', description: 'Massgeschneiderte Web-Plattformen und SaaS-Lösungen. React, Next.js, skalierbar.', href: '/leistungen/webapplikationen', span: 'span-3' },
+  { id: '03', icon: Code2, title: 'Softwareentwicklung', description: 'Individuelle Software für Windows & Mac. Exakt auf Ihre Prozesse zugeschnitten.', href: '/leistungen/software', span: 'span-2' },
+  { id: '04', icon: FileCode2, title: 'CMS-Lösungen', description: 'Inhalte selbst pflegen ohne technische Kenntnisse. WordPress, Headless CMS, massgeschneidert.', href: '/leistungen/cms', span: 'span-2' },
+  { id: '05', icon: Brain, title: 'KI-Beratung', description: 'KI pragmatisch einsetzen. ChatGPT, Claude, Automatisierung — DSGVO-konform.', href: '/leistungen/ki-beratung', span: 'span-2' },
+  { id: '06', icon: Zap, title: 'Digitale Transformation', description: 'Von der Strategie bis zur Umsetzung. Schrittweise, messbar, ohne Disruption.', href: '/leistungen/digitale-transformation', span: 'span-3' },
+  { id: '07', icon: Search, title: 'SEO & Sichtbarkeit', description: 'Google Seite 1 für Ihr Business. Technisches SEO, Content, lokale Optimierung.', href: '/leistungen/seo', span: 'span-3' },
 ]
-
-function ServiceCard({ service }: { service: typeof services[0] }) {
-  const [hovered, setHovered] = useState(false)
-  const Icon = service.icon
-
-  return (
-    <Link
-      href={service.href}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        display: 'block',
-        background: '#FFFFFF',
-        border: hovered ? '1px solid rgba(19, 50, 141,0.2)' : '1px solid #EFEFEF',
-        borderRadius: '16px',
-        padding: '32px',
-        transition: 'all 0.3s ease',
-        cursor: 'pointer',
-        transform: hovered ? 'translateY(-6px)' : 'translateY(0)',
-        boxShadow: hovered
-          ? '0 20px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(19, 50, 141,0.1)'
-          : '0 1px 3px rgba(0,0,0,0.04)',
-        position: 'relative',
-        textDecoration: 'none',
-      }}
-    >
-      <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: '#E8E8ED', marginBottom: '20px' }}>
-        {service.id}
-      </div>
-      <div style={{ marginBottom: '16px' }}>
-        <Icon size={28} style={{ color: '#13328D' }} />
-      </div>
-      <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#111111', marginBottom: '10px', letterSpacing: '-0.3px', lineHeight: 1.3 }}>
-        {service.title}
-      </h3>
-      <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.6 }}>
-        {service.description}
-      </p>
-      <div style={{ position: 'absolute', bottom: '28px', right: '28px', fontSize: '18px', color: '#13328D', opacity: hovered ? 1 : 0, transform: hovered ? 'translate(0, 0)' : 'translate(-4px, 4px)', transition: 'all 0.3s ease' }}>
-        →
-      </div>
-    </Link>
-  )
-}
 
 export default function Services() {
   return (
-    <section style={{ background: '#F8F9FA', padding: '120px 0' }}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="animate-on-scroll" style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
-          <div style={{ width: '40px', height: '1px', background: '#13328D' }} />
-          <span style={{ fontSize: '12px', fontWeight: 600, color: '#13328D', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-            Alle Leistungen
-          </span>
+    <section className="section section-paper" style={{ overflow: 'hidden' }}>
+      <div className="fx-grid-light" />
+      <style>{`
+        .tw-service { display: flex; flex-direction: column; overflow: hidden; }
+        @media (min-width: 720px) { .tw-service { min-height: 230px; } }
+        .tw-service-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; }
+        .tw-service-no { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #A9B0C6; font-variant-numeric: tabular-nums; }
+        .tw-service p { max-width: 460px; }
+        .tw-service-go {
+          position: absolute; right: 22px; bottom: 22px;
+          width: 42px; height: 42px; border-radius: 50%;
+          display: inline-flex; align-items: center; justify-content: center;
+          border: 1px solid #D5DAE8; color: #060A1C; background: #fff;
+          transition: all 0.3s cubic-bezier(.2,.7,.2,1);
+        }
+        .tw-service:hover .tw-service-go { background: #13328D; border-color: #13328D; color: #fff; transform: rotate(45deg); }
+        .tw-service::after {
+          content: ''; position: absolute; right: -80px; top: -80px; width: 220px; height: 220px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(61,107,255,0.16) 0%, transparent 70%);
+          opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
+        }
+        .tw-service:hover::after { opacity: 1; }
+      `}</style>
+
+      <div className="shell" style={{ position: 'relative' }}>
+        <div className="split" style={{ marginBottom: 'clamp(36px, 5vw, 64px)', alignItems: 'end' }}>
+          <div>
+            <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Alle Leistungen</span>
+            <h2 className="h-section animate-on-scroll" data-delay="1">
+              Was wir für Sie <span className="serif text-navy">leisten</span>
+            </h2>
+          </div>
+          <p className="lead animate-on-scroll" data-delay="2" style={{ maxWidth: '520px' }}>
+            Sieben Kernkompetenzen — alles aus einer Hand. Von der einfachen Website bis zur komplexen KI-Integration.
+          </p>
         </div>
-        <h2 className="animate-on-scroll" style={{ fontSize: 'clamp(32px, 4vw, 48px)', fontWeight: 800, letterSpacing: '-2px', color: '#111111', marginBottom: '16px', maxWidth: '600px', lineHeight: 1.1 }}>
-          Was wir für Sie leisten
-        </h2>
-        <p className="animate-on-scroll" style={{ fontSize: '16px', color: '#6B7280', marginBottom: '48px', maxWidth: '560px', lineHeight: 1.7 }}>
-          Sieben Kernkompetenzen — alles aus einer Hand. Von der einfachen Website bis zur komplexen KI-Integration.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4 animate-on-scroll">
-          {services.slice(0, 4).map((s) => <ServiceCard key={s.id} service={s} />)}
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-on-scroll">
-          {services.slice(4).map((s) => <ServiceCard key={s.id} service={s} />)}
+
+        <div className="bento">
+          {services.map((s, i) => {
+            const Icon = s.icon
+            return (
+              <Link key={s.id} href={s.href} className={`card tw-service animate-on-scroll ${s.span}`} data-delay={String((i % 3) + 1)}>
+                <div className="tw-service-top">
+                  <span className="icon-tile"><Icon size={24} /></span>
+                  <span className="tw-service-no">{s.id}</span>
+                </div>
+                <h3 className="h-card" style={{ marginBottom: '10px', fontSize: '22px' }}>{s.title}</h3>
+                <p className="copy-sm" style={{ paddingRight: '48px' }}>{s.description}</p>
+                <span className="tw-service-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
+              </Link>
+            )
+          })}
         </div>
       </div>
     </section>

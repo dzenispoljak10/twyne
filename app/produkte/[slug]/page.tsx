@@ -1,49 +1,25 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import {
   CheckCircle, Users, Star, Calendar, Globe, Zap, Shield, Brain,
   UtensilsCrossed, LayoutDashboard, Ticket, QrCode, Clock, BarChart2,
   Wifi, Settings, FileText, CreditCard, TrendingUp, Monitor, Smartphone,
+  Mail, Bell, Server, ShoppingBag, ArrowRight,
 } from 'lucide-react'
 import Navbar from '@/components/public/Navbar'
 import Footer from '@/components/public/Footer'
+import PageHero from '@/components/public/PageHero'
 import FaqAccordion from '@/components/public/FaqAccordion'
 import DemoAnfrageForm from '@/components/public/DemoAnfrageForm'
 import { produkteData, produkteSlugs } from '@/lib/produkte-data'
 
-const featureIconMap: Record<string, React.ReactElement> = {
-  Users: <Users size={26} />,
-  Star: <Star size={26} />,
-  Calendar: <Calendar size={26} />,
-  Globe: <Globe size={26} />,
-  Zap: <Zap size={26} />,
-  Shield: <Shield size={26} />,
-  Brain: <Brain size={26} />,
-  QrCode: <QrCode size={26} />,
-  Clock: <Clock size={26} />,
-  BarChart2: <BarChart2 size={26} />,
-  Wifi: <Wifi size={26} />,
-  Settings: <Settings size={26} />,
-  FileText: <FileText size={26} />,
-  CreditCard: <CreditCard size={26} />,
-  TrendingUp: <TrendingUp size={26} />,
-  Monitor: <Monitor size={26} />,
-  Smartphone: <Smartphone size={26} />,
-  UtensilsCrossed: <UtensilsCrossed size={26} />,
-  LayoutDashboard: <LayoutDashboard size={26} />,
-  Ticket: <Ticket size={26} />,
+const iconMap: Record<string, React.ElementType> = {
+  Users, Star, Calendar, Globe, Zap, Shield, Brain, QrCode, Clock, BarChart2,
+  Wifi, Settings, FileText, CreditCard, TrendingUp, Monitor, Smartphone,
+  UtensilsCrossed, LayoutDashboard, Ticket, Mail, Bell, Server, ShoppingBag,
 }
 
-const splitIconMap: Record<string, React.ReactElement> = {
-  Users: <Users size={64} style={{ color: 'white' }} />,
-  UtensilsCrossed: <UtensilsCrossed size={64} style={{ color: 'white' }} />,
-  LayoutDashboard: <LayoutDashboard size={64} style={{ color: 'white' }} />,
-  Ticket: <Ticket size={64} style={{ color: 'white' }} />,
-  Zap: <Zap size={64} style={{ color: 'white' }} />,
-  Globe: <Globe size={64} style={{ color: 'white' }} />,
-  TrendingUp: <TrendingUp size={64} style={{ color: 'white' }} />,
-}
+const demoPunkte = ['Persönliche Demo, kein Self-Service', '14 Tage kostenlos testen', 'Monatlich kündbar, keine Bindung']
 
 export function generateStaticParams() {
   return produkteSlugs.map((slug) => ({ slug }))
@@ -114,184 +90,168 @@ export default async function ProduktPage({
     ],
   }
 
+  const produktName = `twyne ${slug.charAt(0).toUpperCase() + slug.slice(1)}`
+  // Navy has too little contrast on dark surfaces, so it is swapped for the electric blue there
+  const accentVars = {
+    ['--accent' as string]: produkt.color,
+    ['--accent-d' as string]: produkt.color === '#13328D' ? '#3D6BFF' : produkt.color,
+  }
+  const SplitIcon = iconMap[produkt.splitHighlight?.icon] ?? Zap
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(produktJsonLd).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }} />
-      <style dangerouslySetInnerHTML={{ __html: `
-        /* Feature cards */
-        .p-card { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; cursor: default; }
-        .p-card:hover { transform: translateY(-5px); border-color: rgba(19, 50, 141,0.15) !important; box-shadow: 0 16px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04); }
-        .p-card:hover .p-icon { transform: scale(1.08); filter: brightness(1.1); }
-        .p-icon { transition: transform 0.25s ease, filter 0.25s ease; }
+      <style>{`
+        .tw-pd { --accent-ink: color-mix(in srgb, var(--accent) 72%, #060A1C); --accent-soft: color-mix(in srgb, var(--accent-d) 62%, #fff); }
+        .tw-pd [id] { scroll-margin-top: 84px; }
 
-        /* Stat banner */
-        .p-stat { transition: background 0.2s ease; cursor: default; }
-        .p-stat:hover { background: rgba(255,255,255,0.03); }
-        .p-stat:hover .p-stat-val { opacity: 0.85; }
-        .p-stat-val { transition: opacity 0.2s ease; }
+        /* Hero */
+        .tw-pd-accent { color: var(--accent-soft); }
+        .tw-pd-tags { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .tw-pd-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .tw-pd-stat { padding: clamp(20px, 2.4vw, 30px); overflow: hidden; }
+        .tw-pd-stat::before { content: ''; position: absolute; left: 22px; right: 22px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent-d), transparent); opacity: 0.6; }
+        .tw-pd-stat:hover { border-color: color-mix(in srgb, var(--accent-d) 55%, transparent); transform: translateY(-4px); }
+        .tw-pd-stat-val { font-family: var(--font-serif); font-style: italic; font-size: clamp(44px, 5.4vw, 76px); line-height: 0.95; letter-spacing: -0.03em; color: var(--accent-soft); margin-bottom: 14px; }
+        .tw-pd-stat-label { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.45; color: rgba(226,232,255,0.62); }
 
-        /* Split checks */
-        .p-check { transition: transform 0.2s ease; }
-        .p-check:hover { transform: translateX(3px); }
+        /* Features */
+        .tw-pd-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 20px 48px; margin-bottom: clamp(36px, 5vw, 64px); }
+        .tw-pd .eyebrow { color: var(--accent-ink); }
+        .tw-pd .eyebrow::before { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+        .tw-pd .on-dark .eyebrow { color: var(--accent-soft); }
+        .tw-pd .on-dark .eyebrow::before { background: var(--accent-d); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-d) 22%, transparent); }
+        .tw-pd-serif { color: var(--accent-ink); }
+        .tw-pd-feature { display: flex; flex-direction: column; overflow: hidden; }
+        .tw-pd-feature:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 30px 60px -32px color-mix(in srgb, var(--accent) 55%, transparent); }
+        .tw-pd-feature-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+        .tw-pd-icon { width: 54px; height: 54px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, #fff); border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent); transition: background 0.35s ease, color 0.35s ease, transform 0.35s cubic-bezier(.2,.7,.2,1); }
+        .tw-pd-feature:hover .tw-pd-icon { background: var(--accent); color: #fff; transform: rotate(-6deg) scale(1.06); }
+        .tw-pd-no { font-family: var(--font-serif); font-style: italic; font-size: 20px; color: #8A93B2; }
 
-        /* Hero buttons */
-        .p-hero-btn-primary { transition: all 0.25s ease; }
-        .p-hero-btn-primary:hover { filter: brightness(1.12); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-        .p-hero-btn-outline { transition: all 0.2s ease; }
-        .p-hero-btn-outline:hover { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.25) !important; color: white !important; }
+        /* Split highlight */
+        .tw-pd-quote { position: relative; isolation: isolate; overflow: hidden; border-radius: clamp(24px, 3vw, 36px); padding: clamp(32px, 4.4vw, 60px); min-height: clamp(300px, 34vw, 460px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; color: #fff; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent-d) 78%, #060A1C) 0%, #0B1230 62%, #060A1C 100%); box-shadow: 0 50px 90px -50px color-mix(in srgb, var(--accent) 80%, #060A1C); }
+        .tw-pd-quote::after { content: ''; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 80% 80% at 100% 100%, #000 10%, transparent 75%); mask-image: radial-gradient(ellipse 80% 80% at 100% 100%, #000 10%, transparent 75%); }
+        .tw-pd-quote-icon { width: 68px; height: 68px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(8px); }
+        .tw-pd-quote p { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+        .tw-pd .check-list li::before { background-color: var(--accent-ink); }
+        .tw-pd .on-dark .check-list li::before { background-color: var(--accent-d); }
 
-        /* Demo form CTA button */
-        .p-cta-link { transition: all 0.25s ease; display: inline-block; }
-        .p-cta-link:hover { opacity: 0.85; transform: translateY(-2px); }
-      ` }} />
+        /* Pricing */
+        .tw-pd-plans { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
+        @media (min-width: 720px) { .tw-pd-plans { grid-template-columns: repeat(2, 1fr); } .tw-pd-plan[data-featured="true"] { grid-column: 1 / -1; } }
+        @media (min-width: 1024px) { .tw-pd-plans { grid-template-columns: repeat(3, 1fr); } .tw-pd-plan[data-featured="true"] { grid-column: auto; order: 0; } }
+        .tw-pd-plan { display: flex; flex-direction: column; padding: clamp(26px, 2.8vw, 38px); }
+        .tw-pd-plan:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 30px 60px -32px color-mix(in srgb, var(--accent) 50%, transparent); }
+        .tw-pd-plan[data-featured="true"] { color: #fff; border-color: color-mix(in srgb, var(--accent-d) 60%, transparent); background: radial-gradient(130% 80% at 100% 0%, color-mix(in srgb, var(--accent-d) 58%, #060A1C) 0%, #0B1230 55%, #060A1C 100%); box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--accent) 85%, #060A1C); }
+        @media (min-width: 1024px) { .tw-pd-plan[data-featured="true"] { margin-block: -14px; padding-block: calc(clamp(26px, 2.8vw, 38px) + 14px); } }
+        .tw-pd-plan-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; margin-bottom: 22px; }
+        .tw-pd-plan-label { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); }
+        .tw-pd-plan[data-featured="true"] .tw-pd-plan-label { color: var(--accent-soft); }
+        .tw-pd-plan-badge { font-size: 12px; font-weight: 700; color: #060A1C; background: #fff; border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
+        .tw-pd-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 12px; }
+        .tw-pd-price strong { font-size: clamp(38px, 3.8vw, 52px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: #060A1C; }
+        .tw-pd-plan[data-featured="true"] .tw-pd-price strong { color: #fff; }
+        .tw-pd-price span { font-size: 15px; font-weight: 600; color: #6B7389; }
+        .tw-pd-plan[data-featured="true"] .tw-pd-price span { color: rgba(226,232,255,0.65); }
+        .tw-pd-plan .divider { margin: 26px 0; }
+        .tw-pd-plan .btn { width: 100%; margin-top: auto; }
+        .tw-pd-plan .check-list { margin-bottom: 32px; }
+
+        /* Demo panel */
+        .tw-pd-demo-wrap { background: linear-gradient(180deg, #F5F6FA 0%, #F5F6FA 40%, #fff 40%); padding: 0 clamp(12px, 2vw, 24px) clamp(12px, 2vw, 24px); }
+        .tw-pd-demo { border-radius: clamp(24px, 3vw, 40px); padding: clamp(48px, 7vw, 104px) 0; background: radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--accent-d) 46%, #0B1230) 0%, #0B1230 55%, #060A1C 100%); }
+        .tw-pd-demo-card { background: #fff; border-radius: 28px; padding: clamp(22px, 3.2vw, 44px); box-shadow: 0 50px 100px -40px rgba(0,0,0,0.7); color: #060A1C; }
+        .tw-pd-demo .tw-pd-demo-card .h-card, .tw-pd-demo .tw-pd-demo-card .h-sub { color: #060A1C; }
+        .tw-pd-demo .tw-pd-demo-card .copy { color: #4A5165; }
+      `}</style>
       <Navbar />
-      <main>
+      <main className="tw-pd" style={accentVars}>
 
         {/* ① HERO */}
-        <section style={{ background: '#111111', padding: '96px 0', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: '-120px', right: '-120px', width: '500px', height: '500px', background: `radial-gradient(circle, ${produkt.color}18 0%, transparent 70%)`, borderRadius: '50%', pointerEvents: 'none' }} />
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px', fontSize: '13px', color: '#6B7280' }}>
-                  <Link href="/produkte" style={{ color: '#6B7280', textDecoration: 'none' }}>Produkte</Link>
-                  <span>→</span>
-                  <span style={{ color: '#4F6FBF' }}>twyne {slug.charAt(0).toUpperCase() + slug.slice(1)}</span>
-                </div>
-                <span style={{ display: 'inline-block', background: `${produkt.color}18`, border: `1px solid ${produkt.color}30`, color: produkt.color, borderRadius: '100px', padding: '5px 14px', fontSize: '12px', fontWeight: 500, marginBottom: '20px', letterSpacing: '0.05em' }}>
-                  {produkt.hero.badge}
-                </span>
-                <h1 style={{ fontSize: 'clamp(32px, 4.5vw, 56px)', fontWeight: 800, letterSpacing: '-2px', lineHeight: 1.1, color: '#FFFFFF', marginBottom: '16px' }}>
-                  {produkt.hero.h1}<br />
-                  <span style={{ color: produkt.color }}>{produkt.hero.h1Purple}</span>
-                </h1>
-                <p style={{ fontSize: '12px', fontWeight: 500, color: '#6B7280', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                  {produkt.hero.tagline}
-                </p>
-                <p style={{ fontSize: '17px', color: '#9CA3AF', lineHeight: 1.7, marginBottom: '32px', maxWidth: '480px' }}>
-                  {produkt.hero.description}
-                </p>
-                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                  <a
-                    href="#demo"
-                    className="p-hero-btn-primary"
-                    style={{ display: 'inline-flex', alignItems: 'center', background: produkt.color, color: 'white', padding: '14px 28px', borderRadius: '10px', fontSize: '15px', fontWeight: 600, textDecoration: 'none' }}
-                  >
-                    Demo anfragen →
-                  </a>
-                  <a
-                    href="#features"
-                    className="p-hero-btn-outline"
-                    style={{ display: 'inline-flex', alignItems: 'center', background: 'transparent', color: '#9CA3AF', padding: '14px 28px', borderRadius: '10px', fontSize: '15px', fontWeight: 600, textDecoration: 'none', border: '1px solid rgba(255,255,255,0.12)' }}
-                  >
-                    Funktionen entdecken
-                  </a>
-                </div>
-              </div>
-              <div className="hidden lg:flex" style={{ alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ width: '100%', maxWidth: '420px', aspectRatio: '4/3', borderRadius: '20px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-                  <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(ellipse at center, ${produkt.color}20 0%, transparent 70%)` }} />
-                  <div style={{ textAlign: 'center', position: 'relative' }}>
-                    <div style={{ fontSize: '96px', fontWeight: 900, color: produkt.color, opacity: 0.15, letterSpacing: '-4px', lineHeight: 1 }}>
-                      {slug.toUpperCase()}
-                    </div>
-                    <div style={{ fontSize: '16px', color: '#6B7280', fontWeight: 600, marginTop: '8px', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
-                      twyne {slug}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ② STAT BANNER */}
-        {produkt.stats && produkt.stats.length > 0 && (
-          <section style={{ background: '#111111', borderTop: '1px solid rgba(255,255,255,0.07)', padding: '48px 0' }}>
-            <div className="max-w-7xl mx-auto px-6 lg:px-8">
-              <div className="grid grid-cols-2 lg:grid-cols-4">
+        <PageHero
+          eyebrow={produkt.hero.badge}
+          title={<>{produkt.hero.h1} <span className="serif tw-pd-accent">{produkt.hero.h1Purple}</span></>}
+          lead={produkt.hero.description}
+          crumbs={[{ label: 'Home', href: '/' }, { label: 'Produkte', href: '/produkte' }, { label: produktName }]}
+          aside={
+            produkt.stats && produkt.stats.length > 0 ? (
+              <div className="tw-pd-stats">
                 {produkt.stats.map((stat: { value: string; label: string }, i: number) => (
-                  <div
-                    key={i}
-                    className="p-stat"
-                    style={{
-                      padding: '16px 24px',
-                      textAlign: 'center',
-                      borderLeft: i > 0 ? '1px solid rgba(255,255,255,0.08)' : 'none',
-                      borderRadius: '8px',
-                    }}
-                  >
-                    <div className="p-stat-val" style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 800, color: produkt.color, lineHeight: 1, marginBottom: '8px', letterSpacing: '-1px' }}>
-                      {stat.value}
-                    </div>
-                    <div style={{ fontSize: '12px', color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 500, lineHeight: 1.4 }}>
-                      {stat.label}
-                    </div>
+                  <div key={i} className="card-dark tw-pd-stat">
+                    <div className="tw-pd-stat-val">{stat.value}</div>
+                    <div className="tw-pd-stat-label">{stat.label}</div>
                   </div>
                 ))}
               </div>
-            </div>
-          </section>
-        )}
+            ) : undefined
+          }
+        >
+          <a href="#demo" className="btn btn-light">
+            Demo anfragen <ArrowRight size={17} className="arrow" aria-hidden="true" />
+          </a>
+          <a href="#features" className="btn btn-ghost-dark">
+            Funktionen entdecken
+          </a>
+          <div className="tw-pd-tags">
+            {produkt.hero.tagline.split(' · ').map((tag) => (
+              <span key={tag} className="chip">{tag}</span>
+            ))}
+          </div>
+        </PageHero>
 
-        {/* ③ FEATURE GRID */}
-        <section id="features" style={{ background: '#FFFFFF', padding: '80px 0' }}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
-                <div style={{ width: '40px', height: '1px', background: produkt.color }} />
-                <span style={{ fontSize: '12px', fontWeight: 600, color: produkt.color, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Funktionen</span>
-                <div style={{ width: '40px', height: '1px', background: produkt.color }} />
+        {/* ② FEATURE GRID */}
+        <section id="features" className="section" style={{ background: '#fff' }}>
+          <div className="shell">
+            <div className="tw-pd-head">
+              <div>
+                <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Funktionen</span>
+                <h2 className="h-section animate-on-scroll" data-delay="1">
+                  Alles, was Sie <span className="serif tw-pd-serif">brauchen</span>
+                </h2>
               </div>
-              <h2 style={{ fontSize: 'clamp(24px, 3vw, 40px)', fontWeight: 800, color: '#111111', letterSpacing: '-1.5px' }}>
-                Alles, was Sie brauchen
-              </h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {produkt.features.map((feature, i) => (
-                <div key={i} className="p-card" style={{ padding: '28px', borderRadius: '16px', border: '1px solid #EFEFEF', background: '#FAFAFA' }}>
-                  <div className="p-icon" style={{ width: '48px', height: '48px', borderRadius: '12px', background: `${produkt.color}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', color: produkt.color }}>
-                    {featureIconMap[feature.icon] ?? <CheckCircle size={26} />}
+            <div className="grid-3">
+              {produkt.features.map((feature, i) => {
+                const Icon = iconMap[feature.icon] ?? CheckCircle
+                return (
+                  <div key={i} className="card tw-pd-feature animate-on-scroll" data-delay={String((i % 3) + 1)}>
+                    <div className="tw-pd-feature-top">
+                      <span className="tw-pd-icon" aria-hidden="true"><Icon size={25} /></span>
+                      <span className="tw-pd-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    </div>
+                    <h3 className="h-card" style={{ marginBottom: '10px' }}>{feature.title}</h3>
+                    <p className="copy-sm">{feature.text}</p>
                   </div>
-                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#111111', marginBottom: '8px', letterSpacing: '-0.3px' }}>
-                    {feature.title}
-                  </h3>
-                  <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.65 }}>
-                    {feature.text}
-                  </p>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         </section>
 
-        {/* ④ SPLIT HIGHLIGHT */}
+        {/* ③ SPLIT HIGHLIGHT */}
         {produkt.splitHighlight && (
-          <section style={{ background: '#F8F9FA', padding: '80px 0' }}>
-            <div className="max-w-7xl mx-auto px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                <div style={{ background: `linear-gradient(135deg, ${produkt.color} 0%, #0E2570 100%)`, borderRadius: '20px', padding: '48px 40px', display: 'flex', flexDirection: 'column', gap: '24px', minHeight: '280px', justifyContent: 'center' }}>
-                  <div>{splitIconMap[produkt.splitHighlight.icon] ?? <Zap size={64} style={{ color: 'white' }} />}</div>
-                  <p style={{ fontSize: 'clamp(20px, 2.2vw, 28px)', fontWeight: 800, color: 'white', lineHeight: 1.25, letterSpacing: '-0.5px', margin: 0 }}>
-                    {produkt.splitHighlight.quote}
-                  </p>
+          <section className="section section-paper">
+            <div className="shell">
+              <div className="split split-even" style={{ alignItems: 'center' }}>
+                <div className="tw-pd-quote animate-on-scroll">
+                  <span className="tw-pd-quote-icon" aria-hidden="true"><SplitIcon size={32} /></span>
+                  <p>{produkt.splitHighlight.quote}</p>
                 </div>
                 <div>
-                  <h3 style={{ fontSize: 'clamp(20px, 2.5vw, 28px)', fontWeight: 800, color: '#111111', letterSpacing: '-0.8px', marginBottom: '16px', lineHeight: 1.2 }}>
+                  <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>{produktName}</span>
+                  <h3 className="h-section animate-on-scroll" data-delay="1" style={{ fontSize: 'clamp(30px, 3.6vw, 48px)', marginBottom: '20px' }}>
                     {produkt.splitHighlight.h3}
                   </h3>
-                  <p style={{ fontSize: '16px', color: '#6B7280', lineHeight: 1.75, marginBottom: '28px' }}>
+                  <p className="lead animate-on-scroll" data-delay="2" style={{ marginBottom: '32px' }}>
                     {produkt.splitHighlight.text}
                   </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <ul className="check-list animate-on-scroll" data-delay="3" style={{ gap: '14px' }}>
                     {produkt.splitHighlight.checks.map((c: string, i: number) => (
-                      <div key={i} className="p-check" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: '#374151', fontWeight: 500 }}>
-                        <CheckCircle size={16} style={{ color: produkt.color, flexShrink: 0 }} />
-                        {c}
-                      </div>
+                      <li key={i} style={{ fontSize: '16px' }}>{c}</li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </div>
             </div>
@@ -299,45 +259,53 @@ export default async function ProduktPage({
         )}
 
         {/* ⑤ FAQ */}
-        <section id="faq" style={{ background: '#FFFFFF', padding: '80px 0' }}>
-          <div className="max-w-3xl mx-auto px-6 lg:px-8">
-            <h2 style={{ fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 800, color: '#111111', letterSpacing: '-1px', marginBottom: '40px', textAlign: 'center' }}>
-              Häufige Fragen
-            </h2>
-            <FaqAccordion items={produkt.faq} />
+        <section id="faq" className="section section-paper">
+          <div className="shell">
+            <div className="split">
+              <div className="sticky-col">
+                <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>FAQ</span>
+                <h2 className="h-section animate-on-scroll" data-delay="1" style={{ marginBottom: '28px' }}>
+                  Häufige <span className="serif tw-pd-serif">Fragen</span>
+                </h2>
+                <a href="#demo" className="link-arrow animate-on-scroll" data-delay="2" style={{ minHeight: '44px' }}>
+                  Demo anfragen <ArrowRight size={16} className="arrow" aria-hidden="true" />
+                </a>
+              </div>
+              <div className="animate-on-scroll" data-delay="1">
+                <FaqAccordion items={produkt.faq} />
+              </div>
+            </div>
           </div>
         </section>
 
         {/* ⑥ DEMO FORM */}
-        <section id="demo" style={{ background: 'linear-gradient(135deg, #13328D 0%, #0E2570 100%)', padding: '80px 0', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '700px', height: '500px', background: 'radial-gradient(ellipse, rgba(255,255,255,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
-          <div className="max-w-7xl mx-auto px-6 lg:px-8" style={{ position: 'relative' }}>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-              <div>
-                <span style={{ display: 'inline-block', background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', color: 'white', borderRadius: '100px', padding: '5px 14px', fontSize: '12px', fontWeight: 500, marginBottom: '20px', letterSpacing: '0.05em' }}>
-                  Demo anfragen
-                </span>
-                <h2 style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 800, color: 'white', letterSpacing: '-2px', lineHeight: 1.1, marginBottom: '20px' }}>
-                  {produkt.ctaTitle}
-                </h2>
-                <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.7, marginBottom: '32px' }}>
-                  Füllen Sie das Formular aus — wir melden uns innerhalb von 24h für ein kostenloses Demo-Gespräch.
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {['Persönliche Demo, kein Self-Service', '14 Tage kostenlos testen', 'Monatlich kündbar, keine Bindung'].map((item, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'rgba(255,255,255,0.85)', fontWeight: 500 }}>
-                      <CheckCircle size={16} style={{ color: 'rgba(255,255,255,0.7)', flexShrink: 0 }} />
-                      {item}
-                    </div>
-                  ))}
+        <section id="demo" className="tw-pd-demo-wrap">
+          <div className="dark-surface on-dark tw-pd-demo">
+            <div className="fx fx-grid" />
+            <div className="fx fx-grain" />
+            <div className="shell">
+              <div className="split split-even">
+                <div className="sticky-col">
+                  <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Demo anfragen</span>
+                  <h2 className="h-section animate-on-scroll" data-delay="1" style={{ marginBottom: '22px' }}>
+                    {produkt.ctaTitle}
+                  </h2>
+                  <p className="lead animate-on-scroll" data-delay="2" style={{ marginBottom: '32px', maxWidth: '520px' }}>
+                    Füllen Sie das Formular aus — wir melden uns innerhalb von 24h für ein kostenloses Demo-Gespräch.
+                  </p>
+                  <ul className="check-list animate-on-scroll" data-delay="3" style={{ gap: '14px' }}>
+                    {demoPunkte.map((item) => (
+                      <li key={item} style={{ fontSize: '16px' }}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-              <div style={{ background: 'white', borderRadius: '20px', padding: '40px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                <DemoAnfrageForm
-                  quelle="PRODUKT_DEMO"
-                  produkt={produkt.produktEnum}
-                  titel={`Demo für twyne ${slug.charAt(0).toUpperCase() + slug.slice(1)}`}
-                />
+                <div className="tw-pd-demo-card animate-on-scroll" data-delay="1">
+                  <DemoAnfrageForm
+                    quelle="PRODUKT_DEMO"
+                    produkt={produkt.produktEnum}
+                    titel={`Demo für twyne ${slug.charAt(0).toUpperCase() + slug.slice(1)}`}
+                  />
+                </div>
               </div>
             </div>
           </div>

@@ -1,13 +1,27 @@
 'use client'
 import { useState } from 'react'
-import { CheckCircle, Loader2 } from 'lucide-react'
+import { CheckCircle, Loader2, ArrowRight } from 'lucide-react'
+
+const formCss = `
+  .tw-kursform { width: 100%; max-width: 560px; scroll-margin-top: 120px; }
+  .tw-kursform form { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px; border-radius: 30px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(10px); transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+  .tw-kursform form:focus-within { border-color: rgba(143,176,255,0.7); box-shadow: 0 0 0 4px rgba(61,107,255,0.22); }
+  .tw-kursform-input { flex: 1 1 220px; min-width: 0; min-height: 50px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 16px; }
+  .tw-kursform-input::placeholder { color: rgba(226,232,255,0.55); }
+  .tw-kursform-input:focus { outline: none; }
+  .tw-kursform .btn { flex: 1 0 auto; }
+  .tw-kursform .btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+  .tw-kursform-error { font-size: 14px; font-weight: 600; color: #FFB4B4; margin: 12px 0 0; padding-inline: 18px; }
+  .tw-kursform-note { font-size: 13px; color: rgba(226,232,255,0.6); margin: 12px 0 0; padding-inline: 18px; }
+  .tw-kursform-done { display: inline-flex; align-items: center; gap: 12px; padding: 16px 22px; border-radius: 20px; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.35); font-size: 16px; font-weight: 700; color: #fff; text-align: left; }
+  .tw-kursform-done svg { color: #34D399; flex-shrink: 0; }
+`
 
 export default function KursInteresseForm({ id = 'kurs-form' }: { id?: string }) {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
-  const [focused, setFocused] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,69 +49,40 @@ export default function KursInteresseForm({ id = 'kurs-form' }: { id?: string })
 
   if (success) {
     return (
-      <div id={id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <CheckCircle size={22} style={{ color: '#10B981', flexShrink: 0 }} />
-          <span style={{ fontSize: '16px', fontWeight: 600, color: '#4F6FBF' }}>
-            Perfekt — wir melden uns beim Launch!
-          </span>
+      <div id={id} className="tw-kursform" role="status">
+        <style>{formCss}</style>
+        <div className="tw-kursform-done">
+          <CheckCircle size={22} aria-hidden="true" />
+          <span>Perfekt — wir melden uns beim Launch!</span>
         </div>
       </div>
     )
   }
 
   return (
-    <div id={id}>
-      <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+    <div id={id} className="tw-kursform">
+      <style>{formCss}</style>
+      <form onSubmit={handleSubmit}>
         <input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
           placeholder="Ihre E-Mail-Adresse"
+          aria-label="Ihre E-Mail-Adresse"
+          autoComplete="email"
           required
-          style={{
-            width: '320px',
-            padding: '14px 20px',
-            background: 'rgba(255,255,255,0.08)',
-            border: `1px solid ${focused ? '#13328D' : 'rgba(255,255,255,0.15)'}`,
-            borderRadius: '10px',
-            color: 'white',
-            fontSize: '15px',
-            outline: 'none',
-            boxShadow: focused ? '0 0 0 3px rgba(19, 50, 141,0.2)' : 'none',
-            transition: 'border-color 0.2s, box-shadow 0.2s',
-          }}
+          className="tw-kursform-input"
         />
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            padding: '14px 24px',
-            background: loading ? '#0E2570' : '#13328D',
-            color: 'white',
-            border: 'none',
-            borderRadius: '10px',
-            fontSize: '15px',
-            fontWeight: 700,
-            cursor: loading ? 'not-allowed' : 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            transition: 'background 0.2s, transform 0.2s',
-          }}
-          onMouseEnter={(e) => { if (!loading) { e.currentTarget.style.background = '#0E2570'; e.currentTarget.style.transform = 'translateY(-1px)' } }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = loading ? '#0E2570' : '#13328D'; e.currentTarget.style.transform = 'translateY(0)' }}
-        >
-          {loading && <Loader2 size={16} className="animate-spin" />}
+        <button type="submit" disabled={loading} className="btn btn-light">
+          {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
           Vormerken lassen
+          {!loading && <ArrowRight size={16} className="arrow" aria-hidden="true" />}
         </button>
       </form>
       {error && (
-        <p style={{ fontSize: '13px', color: '#FCA5A5', marginTop: '10px', textAlign: 'center' }}>{error}</p>
+        <p className="tw-kursform-error" role="alert">{error}</p>
       )}
-      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', marginTop: '12px', textAlign: 'center' }}>
+      <p className="tw-kursform-note">
         Kein Spam. Nur eine E-Mail wenn die Kurse live gehen.
       </p>
     </div>

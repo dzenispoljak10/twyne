@@ -28,6 +28,39 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: 'ernst-moser',
+    name: 'Ernst Moser GmbH',
+    tagline: 'Neuer Webauftritt für einen Familienbetrieb mit drei Centern und über 30 Marken.',
+    category: 'Website',
+    branche: 'Nutzfahrzeuge / Kommunal- & Motorgeräte',
+    status: 'live',
+    liveUrl: 'https://www.ernst-moser.ch',
+    year: 2026,
+    logoPath: '/projekte/logos/ernst-moser.png',
+    screenshotPath: '/projekte/screenshots/ernst-moser.png',
+    challenge:
+      'Die Ernst Moser GmbH in Gerlafingen führt seit 1976 drei Geschäftsbereiche unter einem Dach: Nutzfahrzeuge, Kommunalgeräte und Motorgeräte. Dazu kommen Werkstatt, Vermietung, Lagerfahrzeuge und ein Onlineshop. Der bisherige Auftritt bildete diese Breite nicht mehr übersichtlich ab. Kundinnen und Kunden sollten schnell zum richtigen Center, zur richtigen Marke und zur richtigen Ansprechperson finden — ob Gemeinde, Transportunternehmen oder Privatperson.',
+    solution:
+      'Wir haben den Auftritt komplett neu aufgebaut und die Inhalte der alten Website übernommen. Jedes der drei Center hat einen eigenen Bereich mit seinen Marken, Leistungen und Ansprechpersonen. Die Navigation führt über die Marken direkt zum passenden Angebot. Lagerfahrzeuge werden aus dem aktuellen Bestand angezeigt, Mietgeräte und Karriere haben eigene Seiten, und ein Assistent auf der Website beantwortet erste Fragen. Das Team pflegt Marken, Fahrzeuge und Inhalte selbst über einen eigenen Verwaltungsbereich mit Handbuch.',
+    result:
+      'Die Ernst Moser GmbH hat einen Auftritt, der zum 50-Jahr-Jubiläum die ganze Breite des Betriebs zeigt: drei Center, über 30 Marken und alle Leistungen an einem Ort. Inhalte lassen sich ohne Agentur aktuell halten, und der bestehende Onlineshop ist direkt angebunden.',
+    metrics: [
+      { label: 'Center', value: '3' },
+      { label: 'Markenseiten', value: '30+' },
+      { label: 'Firmengeschichte', value: '50 Jahre' },
+    ],
+    features: [
+      'Eigener Bereich für jedes der drei Center',
+      'Markenseiten für über 30 Hersteller',
+      'Lagerfahrzeuge aus dem aktuellen Bestand',
+      'Seiten für Mietgeräte, Leistungen und Karriere',
+      'Assistent für erste Fragen direkt auf der Website',
+      'Verwaltungsbereich mit Handbuch für das Team',
+      'Übernahme der Inhalte aus der bisherigen Website',
+    ],
+    featured: true,
+  },
+  {
     slug: 'friedlibike',
     name: 'Friedli Bikestyle',
     tagline: 'Webauftritt für einen etablierten Schweizer Bikeshop mit Servicebuchung.',

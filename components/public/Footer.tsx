@@ -1,165 +1,122 @@
-'use client'
 import Image from 'next/image'
 import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
 
-function Logo() {
-  return (
-    <Image
-      src="/twyne-logo-white.png"
-      alt="Twyne"
-      width={1521}
-      height={471}
-      style={{ height: '32px', width: 'auto', display: 'block' }}
-    />
-  )
-}
-
-const h4Style: React.CSSProperties = {
-  fontSize: '11px',
-  fontWeight: 700,
-  letterSpacing: '0.1em',
-  textTransform: 'uppercase',
-  color: 'rgba(255,255,255,0.4)',
-  marginBottom: '16px',
-  marginTop: 0,
-}
-
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      style={{ display: 'block', fontSize: '13px', color: 'rgba(255,255,255,0.55)', textDecoration: 'none', marginBottom: '10px', transition: 'color 0.2s' }}
-      onMouseEnter={(e) => { e.currentTarget.style.color = 'white' }}
-      onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.55)' }}
-    >
-      {children}
-    </Link>
-  )
-}
+const columns = [
+  {
+    title: 'Leistungen',
+    links: [
+      { href: '/leistungen/webseiten', label: 'Webseiten & Design' },
+      { href: '/leistungen/webapplikationen', label: 'Webapplikationen' },
+      { href: '/leistungen/software', label: 'Softwareentwicklung' },
+      { href: '/leistungen/cms', label: 'CMS-Lösungen' },
+      { href: '/leistungen/ki-beratung', label: 'KI-Beratung' },
+      { href: '/leistungen/seo', label: 'SEO' },
+      { href: '/leistungen/email-marketing', label: 'E-Mail Marketing' },
+      { href: '/leistungen/google-ads', label: 'Google Ads' },
+      { href: '/leistungen/social-media', label: 'Social Media' },
+    ],
+  },
+  {
+    title: 'Produkte',
+    links: [
+      { href: '/produkte/club', label: 'Twyne Club' },
+      { href: '/produkte/table', label: 'Twyne Table' },
+      { href: '/produkte/desk', label: 'Twyne Desk' },
+      { href: '/produkte/flow', label: 'Twyne Flow' },
+      { href: '/kurse', label: 'Twyne Academy' },
+    ],
+  },
+  {
+    title: 'Unternehmen',
+    links: [
+      { href: '/projekte', label: 'Projekte' },
+      { href: '/ueber-uns', label: 'Über uns' },
+      { href: '/kurse', label: 'Kurse' },
+      { href: '/kontakt', label: 'Kontakt' },
+      { href: '/anfrage', label: 'Anfrage stellen' },
+      { href: '/impressum', label: 'Impressum' },
+      { href: '/datenschutz', label: 'Datenschutz' },
+    ],
+  },
+]
 
 export default function Footer() {
   return (
-    <footer style={{ background: '#0A0A0A', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+    <footer className="dark-surface on-dark tw-footer">
+      <div className="fx fx-grain" />
       <style>{`
-        .footer-grid {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 40px;
-          margin-bottom: 48px;
-        }
-        @media (min-width: 640px) {
-          .footer-grid { grid-template-columns: repeat(2, 1fr); gap: 40px; }
-        }
-        @media (min-width: 1024px) {
-          .footer-grid { grid-template-columns: repeat(4, 1fr); gap: 48px; }
-        }
+        .tw-footer { padding-top: clamp(56px, 7vw, 96px); }
+        .tw-footer-grid { display: grid; grid-template-columns: 1fr; gap: 40px; }
+        @media (min-width: 640px) { .tw-footer-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .tw-footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; } }
+        .tw-footer h4 { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(226,232,255,0.45); margin: 0 0 20px; }
+        .tw-footer-link { display: block; font-size: 15px; font-weight: 500; color: rgba(236,240,255,0.72); text-decoration: none; margin-bottom: 12px; transition: color 0.2s ease, transform 0.2s ease; }
+        .tw-footer-link:hover { color: #fff; transform: translateX(3px); }
+        .tw-footer-mail { display: inline-flex; align-items: center; gap: 10px; font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; letter-spacing: -0.03em; color: #fff; text-decoration: none; margin: 4px 0 24px; }
+        .tw-footer-mail:hover { color: #8FB0FF; }
+        .tw-footer-social { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: rgba(236,240,255,0.8); text-decoration: none; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); transition: all 0.25s ease; }
+        .tw-footer-social:hover { color: #fff; border-color: rgba(143,176,255,0.6); background: rgba(61,107,255,0.18); }
+        .tw-footer-word { font-size: clamp(96px, 27vw, 420px); font-weight: 800; letter-spacing: -0.07em; line-height: 0.74; text-align: center; margin: clamp(40px, 6vw, 80px) 0 0; color: transparent; background: linear-gradient(180deg, rgba(143,176,255,0.22) 0%, rgba(143,176,255,0.02) 90%); -webkit-background-clip: text; background-clip: text; user-select: none; pointer-events: none; overflow: hidden; }
+        .tw-footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 24px 0; border-top: 1px solid rgba(255,255,255,0.1); font-size: 13px; color: rgba(226,232,255,0.45); }
+        .tw-footer-bottom a { color: rgba(226,232,255,0.45); text-decoration: none; transition: color 0.2s ease; }
+        .tw-footer-bottom a:hover { color: #fff; }
       `}</style>
-      <div className="max-w-7xl mx-auto px-6 lg:px-8" style={{ paddingTop: '64px', paddingBottom: '32px' }}>
-        <div className="footer-grid">
 
-          {/* Spalte 1 — Logo + Info */}
+      <div className="shell">
+        <div className="tw-footer-grid">
           <div>
-            <div style={{ marginBottom: '16px' }}>
-              <Logo />
-            </div>
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.7, margin: '0 0 12px' }}>
+            <Image
+              src="/twyne-logo-white.png"
+              alt="Twyne"
+              width={1521}
+              height={471}
+              style={{ height: '34px', width: 'auto', display: 'block', marginBottom: '24px' }}
+            />
+            <p className="copy-sm" style={{ maxWidth: '340px', marginBottom: '20px' }}>
               Digitalagentur für Schweizer Unternehmen. Webseiten, Apps, Software, KI & SEO.
             </p>
-            <a
-              href="mailto:info@twyne.ch"
-              style={{ fontSize: '13px', color: '#4F6FBF', textDecoration: 'none', transition: 'color 0.2s', display: 'block', marginBottom: '8px' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = 'white' }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = '#4F6FBF' }}
-            >
-              info@twyne.ch
+            <a href="mailto:info@twyne.ch" className="tw-footer-mail">
+              info@twyne.ch <ArrowUpRight size={22} />
             </a>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <a
-                href="https://www.instagram.com/twyne.ch"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'rgba(255,255,255,0.45)', textDecoration: 'none', transition: 'color 0.2s' }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = 'white' }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.45)' }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                  <circle cx="12" cy="12" r="4"/>
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+              <a href="https://www.instagram.com/twyne.ch" target="_blank" rel="noopener noreferrer" className="tw-footer-social">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
                 @twyne.ch
               </a>
-              <a
-                href="https://www.linkedin.com/company/twynech/"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'rgba(255,255,255,0.45)', textDecoration: 'none', transition: 'color 0.2s' }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = 'white' }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.45)' }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              <a href="https://www.linkedin.com/company/twynech/" target="_blank" rel="noopener noreferrer" className="tw-footer-social">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                 </svg>
                 LinkedIn
               </a>
             </div>
           </div>
 
-          {/* Spalte 2 — Leistungen */}
-          <div>
-            <h4 style={h4Style}>Leistungen</h4>
-            <FooterLink href="/leistungen/webseiten">Webseiten & Design</FooterLink>
-            <FooterLink href="/leistungen/webapplikationen">Webapplikationen</FooterLink>
-            <FooterLink href="/leistungen/software">Softwareentwicklung</FooterLink>
-            <FooterLink href="/leistungen/cms">CMS-Lösungen</FooterLink>
-            <FooterLink href="/leistungen/ki-beratung">KI-Beratung</FooterLink>
-            <FooterLink href="/leistungen/seo">SEO</FooterLink>
-            <FooterLink href="/leistungen/email-marketing">E-Mail Marketing</FooterLink>
-            <FooterLink href="/leistungen/google-ads">Google Ads</FooterLink>
-            <FooterLink href="/leistungen/social-media">Social Media</FooterLink>
-          </div>
-
-          {/* Spalte 3 — Produkte */}
-          <div>
-            <h4 style={h4Style}>Produkte</h4>
-            <FooterLink href="/produkte/club">Twyne Club</FooterLink>
-            <FooterLink href="/produkte/table">Twyne Table</FooterLink>
-            <FooterLink href="/produkte/desk">Twyne Desk</FooterLink>
-            <FooterLink href="/produkte/flow">Twyne Flow</FooterLink>
-            <FooterLink href="/kurse">Twyne Academy</FooterLink>
-          </div>
-
-          {/* Spalte 4 — Unternehmen */}
-          <div>
-            <h4 style={h4Style}>Unternehmen</h4>
-            <FooterLink href="/projekte">Projekte</FooterLink>
-            <FooterLink href="/ueber-uns">Über uns</FooterLink>
-            <FooterLink href="/kurse">Kurse</FooterLink>
-            <FooterLink href="/kontakt">Kontakt</FooterLink>
-            <FooterLink href="/anfrage">Anfrage stellen</FooterLink>
-            <FooterLink href="/impressum">Impressum</FooterLink>
-            <FooterLink href="/datenschutz">Datenschutz</FooterLink>
-          </div>
+          {columns.map((col) => (
+            <div key={col.title}>
+              <h4>{col.title}</h4>
+              {col.links.map((l) => (
+                <Link key={l.href + l.label} href={l.href} className="tw-footer-link">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          ))}
         </div>
 
-        {/* Bottom bar */}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', minHeight: '44px' }}>
-          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
-            © {new Date().getFullYear()} Twyne
-          </p>
-          <div style={{ display: 'flex', gap: '20px' }}>
-            {[{ href: '/impressum', label: 'Impressum' }, { href: '/datenschutz', label: 'Datenschutz' }].map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', textDecoration: 'none', transition: 'color 0.2s' }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = 'white' }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.3)' }}
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
+        <div className="tw-footer-word" aria-hidden="true">twyne</div>
+
+        <div className="tw-footer-bottom">
+          <span>© {new Date().getFullYear()} Twyne</span>
+          <span style={{ display: 'inline-flex', gap: '20px' }}>
+            <Link href="/impressum">Impressum</Link>
+            <Link href="/datenschutz">Datenschutz</Link>
+          </span>
         </div>
       </div>
     </footer>

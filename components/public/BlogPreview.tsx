@@ -33,70 +33,56 @@ const posts = [
 
 export default function BlogPreview() {
   return (
-    <section className="py-28 bg-[#F4F4F6]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-12">
+    <section className="section section-paper">
+      <style>{`
+        .tw-blogprev-card { display: flex !important; flex-direction: column; padding: 0; overflow: hidden; }
+        .tw-blogprev-img { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #0B1230; }
+        .tw-blogprev-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s cubic-bezier(.2,.7,.2,1); }
+        .tw-blogprev-card:hover .tw-blogprev-img img { transform: scale(1.06); }
+        .tw-blogprev-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,28,0.35) 0%, rgba(6,10,28,0) 55%); }
+        .tw-blogprev-tag { position: absolute; z-index: 1; top: 16px; left: 16px; font-size: 12px; font-weight: 700; color: #fff; background: rgba(19,50,141,0.82); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 6px 12px; backdrop-filter: blur(8px); }
+        .tw-blogprev-body { display: flex; flex-direction: column; flex: 1; padding: clamp(20px, 2.2vw, 28px); }
+        .tw-blogprev-body .h-card { transition: color 0.25s ease; }
+        .tw-blogprev-card:hover .h-card { color: #13328D; }
+        .tw-blogprev-excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .tw-blogprev-foot { margin-top: auto; padding-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; font-weight: 600; color: #5C6378; }
+        .tw-blogprev-foot span { display: inline-flex; align-items: center; gap: 7px; }
+        .tw-blogprev-foot .arrow { color: #13328D; transition: transform 0.25s cubic-bezier(.2,.7,.2,1); }
+        .tw-blogprev-card:hover .arrow { transform: translateX(5px); }
+      `}</style>
+      <div className="shell">
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '24px', marginBottom: 'clamp(36px, 5vw, 64px)' }}>
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#13328D] mb-3">
-              Blog
-            </p>
-            <h2
-              className="font-bold"
-              style={{ fontSize: 'clamp(28px, 3.5vw, 40px)', letterSpacing: '-1px', color: '#111111' }}
-            >
-              Einblicke & Wissen
+            <span className="eyebrow animate-on-scroll" style={{ marginBottom: '20px' }}>Blog</span>
+            <h2 className="h-section animate-on-scroll" data-delay="1">
+              Einblicke & <span className="serif text-navy">Wissen</span>
             </h2>
           </div>
-          <Link
-            href="/blog"
-            className="hidden md:flex items-center gap-2 text-sm font-medium text-[#13328D] hover:gap-3 transition-all duration-200"
-          >
-            Alle Artikel
-            <ArrowRight size={16} />
+          <Link href="/blog" className="link-arrow animate-on-scroll" data-delay="2" style={{ minHeight: '44px' }}>
+            Alle Artikel <ArrowRight size={16} className="arrow" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {posts.map((post) => (
+        <div className="grid-3">
+          {posts.map((post, i) => (
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className="group bg-white rounded-xl border border-[#E8E8ED] overflow-hidden hover:shadow-[0_4px_20px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-200"
+              className="card tw-blogprev-card animate-on-scroll"
+              data-delay={String(i + 1)}
             >
-              {/* Image */}
-              <div className="relative h-44 overflow-hidden">
+              <div className="tw-blogprev-img">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={post.image}
-                  alt={post.alt}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.2)' }} />
-                <div className="absolute top-3 left-3">
-                  <span
-                    className="text-[10px] font-medium uppercase tracking-widest px-2.5 py-1 rounded-full backdrop-blur-sm text-white border border-white/20"
-                    style={{ background: 'rgba(19, 50, 141,0.75)' }}
-                  >
-                    {post.kategorie}
-                  </span>
-                </div>
+                <img src={post.image} alt={post.alt} loading="lazy" />
+                <span className="tw-blogprev-tag">{post.kategorie}</span>
               </div>
 
-              {/* Content */}
-              <div className="p-5">
-                <h3
-                  className="text-base font-bold mt-1 mb-2.5 leading-snug group-hover:text-[#13328D] transition-colors"
-                  style={{ color: '#111111' }}
-                >
-                  {post.titel}
-                </h3>
-                <p className="text-sm leading-relaxed mb-4 line-clamp-2" style={{ color: '#6B7280' }}>
-                  {post.excerpt}
-                </p>
-                <div className="flex items-center gap-1.5 text-xs" style={{ color: '#6B7280' }}>
-                  <Calendar size={12} />
-                  {post.datum}
+              <div className="tw-blogprev-body">
+                <h3 className="h-card" style={{ marginBottom: '10px' }}>{post.titel}</h3>
+                <p className="copy-sm tw-blogprev-excerpt">{post.excerpt}</p>
+                <div className="tw-blogprev-foot">
+                  <span><Calendar size={14} aria-hidden="true" />{post.datum}</span>
+                  <ArrowRight size={16} className="arrow" aria-hidden="true" />
                 </div>
               </div>
             </Link>

@@ -2,65 +2,35 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import Navbar from '@/components/public/Navbar'
 import Footer from '@/components/public/Footer'
+import PageHero from '@/components/public/PageHero'
 
 export default function NotFound() {
   return (
     <>
       <Navbar />
-      <main
-        style={{
-          minHeight: 'calc(100vh - 180px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '96px 24px',
-          background: 'linear-gradient(180deg, #FAFAFA 0%, #EEF2FA 100%)',
-        }}
-      >
-        <div style={{ textAlign: 'center', maxWidth: '480px' }}>
-          <p
-            style={{
-              fontSize: '12px',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.12em',
-              color: '#13328D',
-              marginBottom: '12px',
-            }}
+      <main>
+        <style>{`
+          .tw-pnf .tw-pagehero { min-height: min(760px, 82vh); display: flex; align-items: center; }
+          .tw-pnf .tw-pagehero > .shell { width: 100%; }
+          .tw-pnf .btn .arrow-back { transition: transform 0.25s cubic-bezier(.2,.7,.2,1); }
+          .tw-pnf .btn:hover .arrow-back { transform: translateX(-4px); }
+          @media (max-width: 640px) { .tw-pnf .tw-pagehero-actions .btn { width: 100%; } }
+        `}</style>
+        <div className="tw-pnf">
+          <PageHero
+            align="center"
+            eyebrow="404"
+            title={
+              <>
+                Projekt nicht <span className="serif text-gradient">gefunden</span>
+              </>
+            }
+            lead="Das gesuchte Projekt existiert nicht oder wurde verschoben."
           >
-            404
-          </p>
-          <h1
-            style={{
-              fontSize: 'clamp(32px, 5vw, 48px)',
-              fontWeight: 800,
-              letterSpacing: '-1.5px',
-              color: '#111111',
-              margin: '0 0 16px',
-            }}
-          >
-            Projekt nicht gefunden
-          </h1>
-          <p style={{ color: '#6B7280', fontSize: '16px', lineHeight: 1.6, margin: '0 0 32px' }}>
-            Das gesuchte Projekt existiert nicht oder wurde verschoben.
-          </p>
-          <Link
-            href="/projekte"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '12px 24px',
-              borderRadius: '10px',
-              background: '#13328D',
-              color: 'white',
-              fontSize: '14px',
-              fontWeight: 600,
-              textDecoration: 'none',
-            }}
-          >
-            <ArrowLeft size={16} /> Zurück zu allen Projekten
-          </Link>
+            <Link href="/projekte" className="btn btn-light">
+              <ArrowLeft size={17} className="arrow-back" aria-hidden="true" /> Zurück zu allen Projekten
+            </Link>
+          </PageHero>
         </div>
       </main>
       <Footer />

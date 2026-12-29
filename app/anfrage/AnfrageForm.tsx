@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
+import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react'
 
 // ─── Data ──────────────────────────────────────────────────────────────────────
 
@@ -103,121 +104,85 @@ function validateStep(step: number, v: FormValues): Record<string, string> {
 function StepIndicator({ step }: { step: number }) {
   const steps = ['Kontakt', 'Projekt', 'Absenden']
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '32px' }}>
+    <ol className="tw-anf-steps" aria-label="Fortschritt">
       {steps.map((label, i) => {
         const n = i + 1
         const done = n < step
         const active = n === step
         return (
-          <div key={n} style={{ display: 'flex', alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-              <div style={{
-                width: '36px', height: '36px', borderRadius: '50%',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '13px', fontWeight: 700,
-                background: done || active ? '#13328D' : 'white',
-                border: `2px solid ${done || active ? '#13328D' : '#D1D5DB'}`,
-                color: done || active ? 'white' : '#9CA3AF',
-                transition: 'all 0.3s ease',
-                boxShadow: active ? '0 0 0 4px rgba(19, 50, 141,0.15)' : 'none',
-              }}>
-                {done
-                  ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                  : n}
-              </div>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: active ? '#13328D' : done ? '#6B7280' : '#9CA3AF', whiteSpace: 'nowrap' }} className="step-label">
-                {label}
-              </span>
-            </div>
-            {i < steps.length - 1 && (
-              <div style={{
-                width: '80px', height: '2px',
-                background: n < step ? '#13328D' : '#E5E7EB',
-                margin: '0 4px', marginBottom: '22px',
-                transition: 'background 0.3s ease',
-              }} className="step-line" />
-            )}
-          </div>
+          <li
+            key={n}
+            className="tw-anf-step"
+            data-state={done ? 'done' : active ? 'active' : 'todo'}
+            aria-current={active ? 'step' : undefined}
+          >
+            <span className="tw-anf-step-dot" aria-hidden="true">
+              {done ? <Check size={16} strokeWidth={3} /> : n}
+            </span>
+            <span className="tw-anf-step-label">{label}</span>
+            {i < steps.length - 1 && <span className="tw-anf-step-line" aria-hidden="true" />}
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
 }
 
 // ─── Field wrapper ─────────────────────────────────────────────────────────────
 
-const labelStyle: React.CSSProperties = {
-  display: 'block', fontSize: '11px', fontWeight: 700,
-  textTransform: 'uppercase', letterSpacing: '0.08em',
-  color: '#6B7280', marginBottom: '6px',
-}
+const fieldId = (field: string) => `anfrage-${field}`
 
-function inputStyle(err: boolean, shake: boolean): React.CSSProperties {
-  return {
-    width: '100%', padding: '11px 14px', fontSize: '14px',
-    borderRadius: '10px', background: 'white', color: '#111111',
-    outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit',
-    border: `1.5px solid ${err ? '#EF4444' : '#E5E7EB'}`,
-    transition: 'border-color 0.2s, box-shadow 0.2s',
-    animation: shake ? 'shake 0.35s ease' : 'none',
-  }
-}
-
-function Field({ label, error, shake = false, children }: {
-  label: string; error?: string; shake?: boolean; children: React.ReactNode
+function Field({ label, error, shake = false, htmlFor, children }: {
+  label: string; error?: string; shake?: boolean; htmlFor?: string; children: React.ReactNode
 }) {
   return (
-    <div>
-      <label style={labelStyle}>{label}</label>
+    <div className="tw-anf-field" data-shake={shake}>
+      <label className="field-label" htmlFor={htmlFor}>{label}</label>
       {children}
-      {error && <p style={{ fontSize: '11px', color: '#EF4444', marginTop: '4px' }}>{error}</p>}
+      {error && <p className="tw-anf-error" role="alert">{error}</p>}
     </div>
   )
 }
 
-function Input({ field, values, errors, shakeSet, onChange, type = 'text', placeholder, autoComplete }: {
+function Input({ field, values, errors, onChange, type = 'text', placeholder, autoComplete }: {
   field: keyof FormValues
   values: FormValues
   errors: Record<string, string>
-  shakeSet: Set<string>
   onChange: (f: keyof FormValues) => React.ChangeEventHandler<HTMLInputElement>
   type?: string
   placeholder?: string
   autoComplete?: string
 }) {
   const err = !!errors[field]
-  const shake = shakeSet.has(field)
   return (
     <input
+      id={fieldId(field)}
+      className="field"
       type={type}
       value={values[field] as string}
       onChange={onChange(field)}
       placeholder={placeholder}
       autoComplete={autoComplete}
-      style={inputStyle(err, shake)}
-      onFocus={(e) => { e.currentTarget.style.borderColor = '#13328D'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(19, 50, 141,0.12)' }}
-      onBlur={(e) => { e.currentTarget.style.borderColor = err ? '#EF4444' : '#E5E7EB'; e.currentTarget.style.boxShadow = 'none' }}
+      aria-invalid={err}
     />
   )
 }
 
-function Select({ field, values, errors, shakeSet, onChange, children }: {
+function Select({ field, values, errors, onChange, children }: {
   field: keyof FormValues
   values: FormValues
   errors: Record<string, string>
-  shakeSet: Set<string>
   onChange: (f: keyof FormValues) => React.ChangeEventHandler<HTMLSelectElement>
   children: React.ReactNode
 }) {
   const err = !!errors[field]
-  const shake = shakeSet.has(field)
   return (
     <select
+      id={fieldId(field)}
+      className="field"
       value={values[field] as string}
       onChange={onChange(field) as React.ChangeEventHandler<HTMLSelectElement>}
-      style={{ ...inputStyle(err, shake), appearance: 'auto' } as React.CSSProperties}
-      onFocus={(e) => { e.currentTarget.style.borderColor = '#13328D'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(19, 50, 141,0.12)' }}
-      onBlur={(e) => { e.currentTarget.style.borderColor = err ? '#EF4444' : '#E5E7EB'; e.currentTarget.style.boxShadow = 'none' }}
+      aria-invalid={err}
     >
       {children}
     </select>
@@ -233,32 +198,36 @@ type StepProps = {
   onChange: (f: keyof FormValues) => React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
 }
 
+function StepHead({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="tw-anf-head">
+      <h2 className="h-sub">{title}</h2>
+      <p className="copy">{text}</p>
+    </div>
+  )
+}
+
 function Step1({ values, errors, shakeSet, onChange }: StepProps) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#111111', letterSpacing: '-0.5px', marginBottom: '4px' }}>
-          Wer bist du?
-        </h2>
-        <p style={{ fontSize: '13px', color: '#9CA3AF' }}>Damit wir Ihre Anfrage persönlich beantworten können.</p>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }} className="two-col">
-        <Field label="Vorname *" error={errors.vorname} shake={shakeSet.has('vorname')}>
-          <Input field="vorname" values={values} errors={errors} shakeSet={shakeSet} onChange={onChange as never} autoComplete="given-name" />
+    <div className="tw-anf-stack">
+      <StepHead title="Wer sind Sie?" text="Damit wir Ihre Anfrage persönlich beantworten können." />
+      <div className="tw-anf-two">
+        <Field label="Vorname *" htmlFor={fieldId('vorname')} error={errors.vorname} shake={shakeSet.has('vorname')}>
+          <Input field="vorname" values={values} errors={errors} onChange={onChange as never} autoComplete="given-name" />
         </Field>
-        <Field label="Nachname *" error={errors.nachname} shake={shakeSet.has('nachname')}>
-          <Input field="nachname" values={values} errors={errors} shakeSet={shakeSet} onChange={onChange as never} autoComplete="family-name" />
+        <Field label="Nachname *" htmlFor={fieldId('nachname')} error={errors.nachname} shake={shakeSet.has('nachname')}>
+          <Input field="nachname" values={values} errors={errors} onChange={onChange as never} autoComplete="family-name" />
         </Field>
       </div>
-      <Field label="Firma *" error={errors.firma} shake={shakeSet.has('firma')}>
-        <Input field="firma" values={values} errors={errors} shakeSet={shakeSet} onChange={onChange as never} autoComplete="organization" />
+      <Field label="Firma *" htmlFor={fieldId('firma')} error={errors.firma} shake={shakeSet.has('firma')}>
+        <Input field="firma" values={values} errors={errors} onChange={onChange as never} autoComplete="organization" />
       </Field>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }} className="two-col">
-        <Field label="E-Mail *" error={errors.email} shake={shakeSet.has('email')}>
-          <Input field="email" values={values} errors={errors} shakeSet={shakeSet} onChange={onChange as never} type="email" autoComplete="email" />
+      <div className="tw-anf-two">
+        <Field label="E-Mail *" htmlFor={fieldId('email')} error={errors.email} shake={shakeSet.has('email')}>
+          <Input field="email" values={values} errors={errors} onChange={onChange as never} type="email" autoComplete="email" />
         </Field>
-        <Field label="Telefon *" error={errors.telefon} shake={shakeSet.has('telefon')}>
-          <Input field="telefon" values={values} errors={errors} shakeSet={shakeSet} onChange={onChange as never} type="tel" placeholder="+41 ..." autoComplete="tel" />
+        <Field label="Telefon *" htmlFor={fieldId('telefon')} error={errors.telefon} shake={shakeSet.has('telefon')}>
+          <Input field="telefon" values={values} errors={errors} onChange={onChange as never} type="tel" placeholder="+41 ..." autoComplete="tel" />
         </Field>
       </div>
     </div>
@@ -268,45 +237,65 @@ function Step1({ values, errors, shakeSet, onChange }: StepProps) {
 function Step2({ values, errors, shakeSet, onChange }: StepProps) {
   const nachrichtLen = values.nachricht.length
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#111111', letterSpacing: '-0.5px', marginBottom: '4px' }}>
-          Was brauchst du?
-        </h2>
-        <p style={{ fontSize: '13px', color: '#9CA3AF' }}>Helfen Sie uns, das Richtige für Sie zu finden.</p>
-      </div>
-      <Field label="Ich interessiere mich für *" error={errors.interesse} shake={shakeSet.has('interesse')}>
-        <Select field="interesse" values={values} errors={errors} shakeSet={shakeSet} onChange={onChange as never}>
-          <option value="">Leistung auswählen</option>
+    <div className="tw-anf-stack">
+      <StepHead title="Was brauchen Sie?" text="Helfen Sie uns, das Richtige für Sie zu finden." />
+
+      {/* Interesse — one choice, shown as selectable cards */}
+      <div
+        className="tw-anf-field"
+        data-shake={shakeSet.has('interesse')}
+        role="radiogroup"
+        aria-labelledby="anfrage-interesse-label"
+        aria-invalid={!!errors.interesse}
+      >
+        <p className="field-label" id="anfrage-interesse-label">Ich interessiere mich für *</p>
+        <div className="tw-anf-groups">
           {interesseOptionen.map((g) => (
-            <optgroup key={g.gruppe} label={g.gruppe}>
-              {g.optionen.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </optgroup>
+            <div key={g.gruppe}>
+              <p className="tw-anf-group-label">{g.gruppe}</p>
+              <div className="tw-anf-tiles">
+                {g.optionen.map((o) => (
+                  <label key={o.value} className="tw-anf-tile">
+                    <input
+                      type="radio"
+                      name="interesse"
+                      value={o.value}
+                      checked={values.interesse === o.value}
+                      onChange={onChange('interesse') as React.ChangeEventHandler<HTMLInputElement>}
+                    />
+                    <span className="tw-anf-tile-mark" aria-hidden="true"><Check size={13} strokeWidth={3.2} /></span>
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
           ))}
-        </Select>
-      </Field>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }} className="two-col">
-        <Field label="Budget">
-          <Select field="budget" values={values} errors={errors} shakeSet={shakeSet} onChange={onChange as never}>
+        </div>
+        {errors.interesse && <p className="tw-anf-error" role="alert">{errors.interesse}</p>}
+      </div>
+
+      <div className="tw-anf-two">
+        <Field label="Budget" htmlFor={fieldId('budget')}>
+          <Select field="budget" values={values} errors={errors} onChange={onChange as never}>
             {budgetOptionen.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
-        <Field label="Gewünschter Start">
-          <Select field="start" values={values} errors={errors} shakeSet={shakeSet} onChange={onChange as never}>
+        <Field label="Gewünschter Start" htmlFor={fieldId('start')}>
+          <Select field="start" values={values} errors={errors} onChange={onChange as never}>
             {startOptionen.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
       </div>
-      <Field label={`Projektbeschreibung * · ${nachrichtLen}/1000`} error={errors.nachricht} shake={shakeSet.has('nachricht')}>
+      <Field label={`Projektbeschreibung * · ${nachrichtLen}/1000`} htmlFor={fieldId('nachricht')} error={errors.nachricht} shake={shakeSet.has('nachricht')}>
         <textarea
+          id={fieldId('nachricht')}
+          className="field"
           value={values.nachricht}
           onChange={onChange('nachricht') as React.ChangeEventHandler<HTMLTextAreaElement>}
           rows={4}
           maxLength={1000}
           placeholder="Beschreiben Sie kurz Ihr Projekt, Ihre Ziele und was Sie sich wünschen…"
-          style={{ ...inputStyle(!!errors.nachricht, shakeSet.has('nachricht')), resize: 'vertical', minHeight: '100px' } as React.CSSProperties}
-          onFocus={(e) => { e.currentTarget.style.borderColor = '#13328D'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(19, 50, 141,0.12)' }}
-          onBlur={(e) => { e.currentTarget.style.borderColor = errors.nachricht ? '#EF4444' : '#E5E7EB'; e.currentTarget.style.boxShadow = 'none' }}
+          aria-invalid={!!errors.nachricht}
         />
       </Field>
     </div>
@@ -316,21 +305,15 @@ function Step2({ values, errors, shakeSet, onChange }: StepProps) {
 function Step3({ values, errors, shakeSet, onChange, serverError }: StepProps & { serverError: string }) {
   const interesseLabel = interesseOptionen.flatMap(g => g.optionen).find(o => o.value === values.interesse)?.label ?? values.interesse
   const budgetLabel = budgetOptionen.find(o => o.value === values.budget)?.label ?? '—'
-  const startLabel = startOptionen.find(o => o.value === values.start)?.label ?? '—'
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#111111', letterSpacing: '-0.5px', marginBottom: '4px' }}>
-          Fast fertig!
-        </h2>
-        <p style={{ fontSize: '13px', color: '#9CA3AF' }}>Überprüfen Sie Ihre Angaben und senden Sie die Anfrage ab.</p>
-      </div>
+    <div className="tw-anf-stack">
+      <StepHead title="Fast fertig!" text="Überprüfen Sie Ihre Angaben und senden Sie die Anfrage ab." />
 
       {/* Summary */}
-      <div style={{ background: '#F8F9FA', borderRadius: '12px', padding: '20px', border: '1px solid #EFEFEF' }}>
-        <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9CA3AF', marginBottom: '14px' }}>Ihre Angaben</p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 24px' }} className="two-col">
+      <div className="card card-paper tw-anf-summary">
+        <p className="tw-anf-group-label">Ihre Angaben</p>
+        <dl className="tw-anf-two tw-anf-summary-grid">
           {[
             { label: 'Name', value: `${values.vorname} ${values.nachname}` },
             { label: 'Firma', value: values.firma },
@@ -340,42 +323,41 @@ function Step3({ values, errors, shakeSet, onChange, serverError }: StepProps & 
             { label: 'Budget', value: values.budget ? budgetLabel : '—' },
           ].map(({ label, value }) => (
             <div key={label}>
-              <p style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9CA3AF', marginBottom: '2px' }}>{label}</p>
-              <p style={{ fontSize: '13px', color: '#111111', fontWeight: 500, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value || '—'}</p>
+              <dt>{label}</dt>
+              <dd>{value || '—'}</dd>
             </div>
           ))}
-        </div>
+        </dl>
         {values.nachricht && (
-          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #EFEFEF' }}>
-            <p style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9CA3AF', marginBottom: '4px' }}>Beschreibung</p>
-            <p style={{ fontSize: '13px', color: '#374151', lineHeight: 1.6, margin: 0 }}>{values.nachricht.slice(0, 120)}{values.nachricht.length > 120 ? '…' : ''}</p>
+          <div className="tw-anf-summary-text">
+            <p className="tw-anf-summary-dt">Beschreibung</p>
+            <p className="copy-sm">{values.nachricht.slice(0, 120)}{values.nachricht.length > 120 ? '…' : ''}</p>
           </div>
         )}
       </div>
 
       {/* Datenschutz */}
-      <div style={{ animation: shakeSet.has('datenschutz') ? 'shake 0.35s ease' : 'none' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+      <div className="tw-anf-field" data-shake={shakeSet.has('datenschutz')}>
+        <div className="tw-anf-consent" data-err={!!errors.datenschutz}>
           <input
             id="datenschutz"
             type="checkbox"
             checked={values.datenschutz}
             onChange={onChange('datenschutz') as React.ChangeEventHandler<HTMLInputElement>}
-            style={{ width: '16px', height: '16px', marginTop: '2px', flexShrink: 0, accentColor: '#13328D', cursor: 'pointer' }}
           />
-          <label htmlFor="datenschutz" style={{ fontSize: '13px', color: '#6B7280', lineHeight: 1.55, cursor: 'pointer' }}>
+          <label htmlFor="datenschutz">
             Ich habe die{' '}
-            <a href="/datenschutz" target="_blank" rel="noopener" style={{ color: '#13328D', textDecoration: 'none' }}>
+            <a href="/datenschutz" target="_blank" rel="noopener">
               Datenschutzerklärung
             </a>{' '}
             gelesen und stimme der Verarbeitung meiner Daten zu. *
           </label>
         </div>
-        {errors.datenschutz && <p style={{ fontSize: '11px', color: '#EF4444', marginTop: '6px' }}>{errors.datenschutz}</p>}
+        {errors.datenschutz && <p className="tw-anf-error" role="alert">{errors.datenschutz}</p>}
       </div>
 
       {serverError && (
-        <p style={{ fontSize: '13px', color: '#DC2626', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '8px', padding: '10px 14px', margin: 0 }}>
+        <p className="tw-anf-server" role="alert">
           {serverError}
         </p>
       )}
@@ -387,44 +369,36 @@ function Step3({ values, errors, shakeSet, onChange, serverError }: StepProps & 
 
 function SuccessScreen({ vorname, onReset }: { vorname: string; onReset: () => void }) {
   return (
-    <div style={{ textAlign: 'center', padding: '20px 0 8px', animation: 'fadeInUp 0.4s ease' }}>
+    <div className="tw-anf-success" role="status">
       {/* Animated checkmark */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
-        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-          <circle
-            cx="40" cy="40" r="36"
-            stroke="#16A34A" strokeWidth="3" fill="none"
-            strokeDasharray="226" strokeDashoffset="226"
-            style={{ animation: 'drawCircle 0.6s ease forwards' }}
-          />
-          <polyline
-            points="22,40 34,52 58,28"
-            stroke="#16A34A" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round"
-            strokeDasharray="55" strokeDashoffset="55"
-            style={{ animation: 'drawCheck 0.4s ease 0.4s forwards' }}
-          />
-        </svg>
-      </div>
-      <h2 style={{ fontSize: '26px', fontWeight: 800, color: '#111111', letterSpacing: '-1px', marginBottom: '10px' }}>
+      <svg width="88" height="88" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <circle
+          cx="40" cy="40" r="36"
+          stroke="#079455" strokeWidth="3" fill="none"
+          strokeDasharray="226" strokeDashoffset="226"
+          className="tw-anf-draw-circle"
+        />
+        <polyline
+          points="22,40 34,52 58,28"
+          stroke="#079455" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round"
+          strokeDasharray="55" strokeDashoffset="55"
+          className="tw-anf-draw-check"
+        />
+      </svg>
+      <h2 className="h-sub">
         Anfrage erhalten! 🎉
       </h2>
-      <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.7, maxWidth: '360px', margin: '0 auto 12px' }}>
+      <p className="copy">
         Wir melden uns in der Regel innerhalb von 24 Stunden bei Ihnen. Schauen Sie auch in Ihren Spam-Ordner.
       </p>
-      <p style={{ fontSize: '14px', color: '#13328D', fontWeight: 600, marginBottom: '28px' }}>
+      <p className="tw-anf-success-thanks">
         Danke, {vorname}! Wir freuen uns auf das Gespräch.
       </p>
-      <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-        <Link
-          href="/"
-          style={{ padding: '11px 22px', background: '#13328D', color: 'white', borderRadius: '10px', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}
-        >
+      <div className="tw-anf-success-actions">
+        <Link href="/" className="btn btn-primary">
           Zur Startseite
         </Link>
-        <button
-          onClick={onReset}
-          style={{ padding: '11px 22px', background: 'white', color: '#374151', border: '1.5px solid #E5E7EB', borderRadius: '10px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
-        >
+        <button type="button" onClick={onReset} className="btn btn-ghost">
           Weitere Anfrage
         </button>
       </div>
@@ -531,57 +505,136 @@ export default function AnfrageForm() {
   }
 
   return (
-    <>
+    <div className="card tw-anf">
       <style>{`
-        @keyframes shake {
+        .tw-anf { padding: clamp(22px, 4vw, 48px); border-radius: 28px; box-shadow: 0 50px 100px -60px rgba(19, 50, 141, 0.55); }
+
+        /* Progress */
+        .tw-anf-steps { list-style: none; margin: 0 0 clamp(28px, 4vw, 40px); padding: 0 0 clamp(22px, 3vw, 30px); display: flex; align-items: center; border-bottom: 1px solid #E4E7F0; }
+        .tw-anf-step { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; }
+        .tw-anf-step:last-child { flex: 0 0 auto; }
+        .tw-anf-step-dot {
+          width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+          display: inline-flex; align-items: center; justify-content: center;
+          font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
+          color: #7A8299; background: #ffffff; border: 1.5px solid #D5DAE8;
+          transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .tw-anf-step-label { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: #7A8299; white-space: nowrap; transition: color 0.3s ease; }
+        .tw-anf-step-line { flex: 1; height: 3px; min-width: 16px; margin: 0 14px 0 2px; border-radius: 3px; background: #E4E7F0; position: relative; overflow: hidden; }
+        .tw-anf-step-line::after { content: ''; position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(90deg, #13328D, #3D6BFF); transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(.2,.7,.2,1); }
+        .tw-anf-step[data-state="done"] .tw-anf-step-line::after { transform: scaleX(1); }
+        .tw-anf-step[data-state="done"] .tw-anf-step-dot { background: #13328D; border-color: #13328D; color: #ffffff; }
+        .tw-anf-step[data-state="done"] .tw-anf-step-label { color: #2B3147; }
+        .tw-anf-step[data-state="active"] .tw-anf-step-dot { background: linear-gradient(135deg, #2A52D8 0%, #13328D 100%); border-color: #13328D; color: #ffffff; box-shadow: 0 0 0 5px rgba(61, 107, 255, 0.18); }
+        .tw-anf-step[data-state="active"] .tw-anf-step-label { color: #060A1C; }
+
+        /* Step body */
+        .tw-anf-body { min-height: 280px; }
+        .tw-anf-stack { display: grid; gap: 20px; }
+        .tw-anf-head .h-sub { margin-bottom: 6px; }
+        .tw-anf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .tw-anf-field { min-width: 0; }
+        .tw-anf-field[data-shake="true"] { animation: tw-anf-shake 0.35s ease; }
+        .tw-anf .field[aria-invalid="true"] { border-color: #D92D20; background: #FFFBFA; }
+        .tw-anf .field[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgba(217, 45, 32, 0.14); }
+        .tw-anf select.field { cursor: pointer; }
+        .tw-anf-error { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: #B42318; }
+
+        /* Option tiles */
+        .tw-anf-groups { display: grid; gap: 16px; }
+        .tw-anf-group-label { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #7A8299; }
+        .tw-anf-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .tw-anf-tile {
+          position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px;
+          border-radius: 16px; border: 1px solid #D5DAE8; background: #ffffff; cursor: pointer;
+          font-size: 14.5px; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; color: #2B3147;
+          transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.25s cubic-bezier(.2,.7,.2,1);
+        }
+        .tw-anf-tile:hover { border-color: #13328D; transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(19, 50, 141, 0.5); }
+        .tw-anf-tile input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+        .tw-anf-tile-mark { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #B4BCD3; color: transparent; background: #ffffff; transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+        .tw-anf-tile:has(input:checked) { border-color: #13328D; background: #EEF2FF; color: #13328D; box-shadow: 0 0 0 1px #13328D inset, 0 14px 28px -18px rgba(19, 50, 141, 0.5); }
+        .tw-anf-tile:has(input:checked) .tw-anf-tile-mark { background: #13328D; border-color: #13328D; color: #ffffff; }
+        .tw-anf-tile:has(input:focus-visible) { outline: 2px solid #3D6BFF; outline-offset: 3px; }
+        [aria-invalid="true"] > .tw-anf-groups .tw-anf-tile:not(:has(input:checked)) { border-color: #F3B3AD; }
+
+        /* Summary */
+        .tw-anf-summary { padding: clamp(18px, 2.4vw, 26px); border-radius: 20px; }
+        .tw-anf-summary-grid { margin: 0; gap: 14px 24px; }
+        .tw-anf-summary-grid > div { min-width: 0; }
+        .tw-anf-summary dt, .tw-anf-summary-dt { margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #7A8299; }
+        .tw-anf-summary dd { margin: 0; font-size: 15px; font-weight: 600; color: #060A1C; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tw-anf-summary-text { margin-top: 16px; padding-top: 16px; border-top: 1px solid #E4E7F0; }
+        .tw-anf-summary-text .copy-sm { color: #3A4157; overflow-wrap: anywhere; }
+
+        /* Consent */
+        .tw-anf-consent { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid #D5DAE8; background: #ffffff; transition: border-color 0.2s ease, background 0.2s ease; }
+        .tw-anf-consent:has(input:checked) { border-color: #13328D; background: #EEF2FF; }
+        .tw-anf-consent[data-err="true"] { border-color: #D92D20; background: #FFFBFA; }
+        .tw-anf-consent input { width: 22px; height: 22px; margin: 1px 0 0; flex-shrink: 0; accent-color: #13328D; cursor: pointer; }
+        .tw-anf-consent label { font-size: 14.5px; line-height: 1.6; color: #3A4157; cursor: pointer; }
+        .tw-anf-consent a { color: #13328D; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+        .tw-anf-server { margin: 0; padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.5; color: #B42318; background: #FEF3F2; border: 1px solid #FECDCA; }
+
+        /* Actions */
+        .tw-anf-actions { display: flex; gap: 12px; margin-top: clamp(24px, 3vw, 36px); }
+        .tw-anf-actions .btn { min-height: 54px; }
+        .tw-anf-actions .btn-primary { flex: 1; }
+        .tw-anf .btn:disabled { cursor: not-allowed; transform: none; }
+        .tw-anf .btn-primary:disabled[data-busy="true"] { opacity: 0.65; }
+        .tw-anf-spin { animation: tw-anf-spin 1s linear infinite; }
+        .tw-anf-foot { margin: 18px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: #7A8299; }
+
+        /* Success */
+        .tw-anf-success { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(12px, 3vw, 32px) 0 8px; animation: tw-anf-fade-up 0.4s ease; }
+        .tw-anf-success svg { margin-bottom: 24px; }
+        .tw-anf-success .h-sub { margin-bottom: 12px; }
+        .tw-anf-success .copy { max-width: 420px; margin-bottom: 12px; }
+        .tw-anf-success-thanks { margin: 0 0 28px; font-size: 16px; font-weight: 700; color: #13328D; }
+        .tw-anf-success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .tw-anf-draw-circle { animation: tw-anf-draw 0.6s ease forwards; }
+        .tw-anf-draw-check { animation: tw-anf-draw 0.4s ease 0.4s forwards; }
+
+        @keyframes tw-anf-shake {
           0%,100% { transform: translateX(0); }
           20% { transform: translateX(-6px); }
           40% { transform: translateX(6px); }
           60% { transform: translateX(-4px); }
           80% { transform: translateX(4px); }
         }
-        @keyframes slideOutLeft {
-          from { transform: translateX(0); opacity: 1; }
-          to   { transform: translateX(-32px); opacity: 0; }
-        }
-        @keyframes slideInRight {
-          from { transform: translateX(32px); opacity: 0; }
-          to   { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes slideOutRight {
-          from { transform: translateX(0); opacity: 1; }
-          to   { transform: translateX(32px); opacity: 0; }
-        }
-        @keyframes slideInLeft {
-          from { transform: translateX(-32px); opacity: 0; }
-          to   { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes fadeInUp {
-          from { transform: translateY(12px); opacity: 0; }
-          to   { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes drawCircle {
-          to { stroke-dashoffset: 0; }
-        }
-        @keyframes drawCheck {
-          to { stroke-dashoffset: 0; }
-        }
-        .anim-exit-left  { animation: slideOutLeft  0.3s ease forwards; }
-        .anim-enter-right{ animation: slideInRight  0.36s ease forwards; }
-        .anim-exit-right { animation: slideOutRight 0.3s ease forwards; }
-        .anim-enter-left { animation: slideInLeft   0.36s ease forwards; }
+        @keyframes tw-anf-out-left { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-32px); opacity: 0; } }
+        @keyframes tw-anf-in-right { from { transform: translateX(32px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes tw-anf-out-right { from { transform: translateX(0); opacity: 1; } to { transform: translateX(32px); opacity: 0; } }
+        @keyframes tw-anf-in-left { from { transform: translateX(-32px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes tw-anf-fade-up { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes tw-anf-draw { to { stroke-dashoffset: 0; } }
+        @keyframes tw-anf-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .tw-anf-body.anim-exit-left  { animation: tw-anf-out-left  0.3s ease forwards; }
+        .tw-anf-body.anim-enter-right { animation: tw-anf-in-right 0.36s ease forwards; }
+        .tw-anf-body.anim-exit-right { animation: tw-anf-out-right 0.3s ease forwards; }
+        .tw-anf-body.anim-enter-left { animation: tw-anf-in-left   0.36s ease forwards; }
+
+        @media (max-width: 860px) { .tw-anf-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 640px) {
-          .two-col { grid-template-columns: 1fr !important; }
-          .step-label { display: none; }
-          .step-line { width: 40px !important; }
+          .tw-anf-two { grid-template-columns: 1fr; }
+          .tw-anf-step { gap: 8px; }
+          .tw-anf-step-label { font-size: 13.5px; }
+          .tw-anf-step:not([data-state="active"]) .tw-anf-step-label { display: none; }
+          .tw-anf-step-line { margin: 0 8px 0 0; }
+          .tw-anf-success-actions .btn { width: 100%; }
+        }
+        @media (max-width: 520px) {
+          .tw-anf-tiles { grid-template-columns: 1fr; gap: 8px; }
+          .tw-anf-tile { min-height: 50px; }
         }
       `}</style>
 
       <StepIndicator step={step} />
 
       <div
-        className={animClass}
-        style={{ minHeight: submitted ? 'auto' : '280px' }}
+        className={`tw-anf-body ${animClass}`}
+        style={{ minHeight: submitted ? 'auto' : undefined }}
       >
         {submitted ? (
           <SuccessScreen vorname={values.vorname} onReset={reset} />
@@ -595,21 +648,15 @@ export default function AnfrageForm() {
       </div>
 
       {!submitted && (
-        <div style={{ display: 'flex', gap: '12px', marginTop: '28px' }}>
+        <div className="tw-anf-actions">
           {step > 1 && (
             <button
               type="button"
               onClick={goBack}
               disabled={isTransitioning}
-              style={{
-                flex: '0 0 auto', padding: '13px 20px',
-                background: 'white', color: '#374151',
-                border: '1.5px solid #E5E7EB', borderRadius: '10px',
-                fontSize: '14px', fontWeight: 600, cursor: 'pointer',
-                fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: '6px',
-              }}
+              className="btn btn-ghost"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 5l-7 7 7 7" /></svg>
+              <ArrowLeft size={17} aria-hidden="true" />
               Zurück
             </button>
           )}
@@ -618,40 +665,28 @@ export default function AnfrageForm() {
               type="button"
               onClick={goNext}
               disabled={isTransitioning}
-              style={{
-                flex: 1, padding: '13px 20px',
-                background: '#13328D', color: 'white',
-                border: 'none', borderRadius: '10px',
-                fontSize: '15px', fontWeight: 700, cursor: 'pointer',
-                fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              }}
+              className="btn btn-primary"
             >
               Weiter
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+              <ArrowRight size={17} className="arrow" aria-hidden="true" />
             </button>
           ) : (
             <button
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              style={{
-                flex: 1, padding: '13px 20px',
-                background: submitting ? '#4F6FBF' : '#13328D', color: 'white',
-                border: 'none', borderRadius: '10px',
-                fontSize: '15px', fontWeight: 700,
-                cursor: submitting ? 'not-allowed' : 'pointer',
-                fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              }}
+              data-busy={submitting}
+              className="btn btn-primary"
             >
               {submitting ? (
                 <>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }}><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /><path d="M21 12a9 9 0 00-9-9" /></svg>
+                  <Loader2 size={17} className="tw-anf-spin" aria-hidden="true" />
                   Wird gesendet…
                 </>
               ) : (
                 <>
                   Anfrage absenden
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                  <ArrowRight size={17} className="arrow" aria-hidden="true" />
                 </>
               )}
             </button>
@@ -660,12 +695,10 @@ export default function AnfrageForm() {
       )}
 
       {!submitted && (
-        <p style={{ fontSize: '11px', color: '#9CA3AF', textAlign: 'center', marginTop: '16px' }}>
+        <p className="tw-anf-foot">
           Schritt {step} von 3 · * Pflichtfelder · Ihre Daten werden vertraulich behandelt
         </p>
       )}
-
-      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-    </>
+    </div>
   )
 }

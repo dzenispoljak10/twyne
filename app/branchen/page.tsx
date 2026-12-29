@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ArrowRight, Briefcase, Heart, Rocket, Sparkles, Users, Utensils, Wrench } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import Navbar from '@/components/public/Navbar'
 import Footer from '@/components/public/Footer'
 import CtaSection from '@/components/public/CtaSection'
+import PageHero from '@/components/public/PageHero'
 import { branchenMeta } from '@/lib/branchen-data'
 
 export const metadata: Metadata = {
@@ -13,68 +16,67 @@ export const metadata: Metadata = {
   },
 }
 
+const icons: Record<string, LucideIcon> = { Utensils, Briefcase, Users, Rocket, Wrench, Heart }
+
 export default function BranchenPage() {
   const branchen = Object.entries(branchenMeta)
 
   return (
     <>
       <Navbar />
-      <main className="pt-16">
-        {/* Hero */}
-        <section style={{ background: '#111111', padding: '96px 0 80px' }}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#4F6FBF', marginBottom: '16px' }}>
-              Branchen
-            </p>
-            <h1 style={{ color: 'white', fontWeight: 800, lineHeight: 1.05, marginBottom: '20px', fontSize: 'clamp(36px, 5vw, 56px)', letterSpacing: '-2px' }}>
-              Für Ihre Branche<br />
-              <span style={{ color: '#13328D' }}>gemacht</span>
-            </h1>
-            <p style={{ color: '#9CA3AF', fontSize: '18px', maxWidth: '520px', lineHeight: 1.6 }}>
-              Jede Branche hat eigene Anforderungen. Wir kennen sie — und liefern Digitallösungen, die wirklich passen.
-            </p>
-          </div>
-        </section>
+      <main>
+        <PageHero
+          eyebrow="Branchen"
+          title={<>Für Ihre Branche <span className="serif text-gradient">gemacht</span></>}
+          lead="Jede Branche hat eigene Anforderungen. Wir kennen sie — und liefern Digitallösungen, die wirklich passen."
+          crumbs={[{ label: 'Home', href: '/' }, { label: 'Branchen' }]}
+        >
+          <Link href="/anfrage" className="btn btn-light">
+            Projekt anfragen <ArrowRight size={17} className="arrow" aria-hidden="true" />
+          </Link>
+        </PageHero>
 
-        {/* Cards */}
-        <style>{`
-          .branche-card {
-            background: #F8F9FA;
-            border-radius: 20px;
-            padding: 40px 36px;
-            border: 1px solid #EFEFEF;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-            cursor: pointer;
-          }
-          .branche-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 32px rgba(19, 50, 141,0.10);
-            border-color: #A8B5DD;
-          }
-        `}</style>
-        <section style={{ background: 'white', padding: '80px 0' }}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {branchen.map(([slug, meta]) => (
-                <Link
-                  key={slug}
-                  href={`/branchen/${slug}`}
-                  style={{ textDecoration: 'none' }}
-                >
-                  <div className="branche-card">
-                    <div style={{ fontSize: '36px', marginBottom: '20px' }}>{meta.icon}</div>
-                    <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#111111', letterSpacing: '-0.5px', marginBottom: '10px' }}>
+        <section className="section section-paper" style={{ overflow: 'hidden' }}>
+          <div className="fx-grid-light" />
+          <style>{`
+            a.tw-brn-card { display: flex; flex-direction: column; min-height: 260px; overflow: hidden; }
+            .tw-brn-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: auto; padding-bottom: 36px; }
+            .tw-brn-no { font-family: var(--font-serif); font-style: italic; font-size: 44px; line-height: 0.9; color: #C5CCE2; transition: color 0.35s ease; }
+            .tw-brn-card:hover .tw-brn-no { color: #13328D; }
+            .tw-brn-card .icon-tile { width: 60px; height: 60px; border-radius: 18px; transition: transform 0.35s cubic-bezier(.2,.7,.2,1), background 0.35s ease, color 0.35s ease; }
+            .tw-brn-card:hover .icon-tile { background: #13328D; color: #fff; transform: scale(1.06) rotate(-4deg); }
+            .tw-brn-card .link-arrow { margin-top: 22px; }
+            .tw-brn-card::after { content: ''; position: absolute; right: -80px; top: -80px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(61,107,255,0.16) 0%, transparent 70%); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+            .tw-brn-card:hover::after { opacity: 1; }
+          `}</style>
+
+          <div className="shell" style={{ position: 'relative' }}>
+            <div className="grid-3">
+              {branchen.map(([slug, meta], i) => {
+                const Icon = icons[meta.icon] ?? Sparkles
+                return (
+                  <Link
+                    key={slug}
+                    href={`/branchen/${slug}`}
+                    className="card tw-brn-card animate-on-scroll"
+                    data-delay={String((i % 3) + 1)}
+                  >
+                    <div className="tw-brn-top">
+                      <span className="icon-tile"><Icon size={28} aria-hidden="true" /></span>
+                      <span className="tw-brn-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    </div>
+                    <h2 className="h-sub" style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', marginBottom: '10px' }}>
                       {meta.label}
                     </h2>
-                    <p style={{ fontSize: '14px', color: '#6B7280', lineHeight: 1.7, margin: '0 0 20px' }}>
+                    <p className="copy">
                       {meta.desc}
                     </p>
-                    <span style={{ fontSize: '13px', fontWeight: 700, color: '#13328D' }}>
-                      Mehr erfahren →
+                    <span className="link-arrow">
+                      Mehr erfahren <ArrowRight size={16} className="arrow" aria-hidden="true" />
                     </span>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                )
+              })}
             </div>
           </div>
         </section>

@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { Plus } from 'lucide-react'
 
 export interface FaqItem {
   question: string
@@ -7,71 +8,44 @@ export interface FaqItem {
 }
 
 export default function FaqAccordion({ items }: { items: FaqItem[] }) {
-  const [open, setOpen] = useState<number | null>(null)
+  const [open, setOpen] = useState<number | null>(0)
+  const baseId = useId()
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+    <div className="tw-faq">
+      <style>{`
+        .tw-faq { border-top: 1px solid #E4E7F0; }
+        .tw-faq-item { border-bottom: 1px solid #E4E7F0; }
+        .tw-faq-q { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 4px; background: none; border: 0; cursor: pointer; text-align: left; font: inherit; }
+        .tw-faq-q span { font-size: clamp(17px, 1.5vw, 20px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; color: #060A1C; transition: color 0.2s ease; }
+        .tw-faq-q:hover span { color: #13328D; }
+        .tw-faq-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #D5DAE8; color: #060A1C; transition: all 0.3s cubic-bezier(.2,.7,.2,1); }
+        .tw-faq-item[data-open="true"] .tw-faq-icon { background: #13328D; border-color: #13328D; color: #fff; transform: rotate(45deg); }
+        .tw-faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s cubic-bezier(.2,.7,.2,1); }
+        .tw-faq-item[data-open="true"] .tw-faq-a { grid-template-rows: 1fr; }
+        .tw-faq-a > div { overflow: hidden; }
+        .tw-faq-a p { margin: 0; padding: 0 60px 26px 4px; font-size: 16px; line-height: 1.7; color: #4A5165; }
+        @media (max-width: 640px) { .tw-faq-a p { padding-right: 4px; } }
+      `}</style>
       {items.map((item, i) => {
         const isOpen = open === i
+        const panelId = `${baseId}-panel-${i}`
         return (
-          <div
-            key={i}
-            style={{
-              background: 'white',
-              borderRadius: '12px',
-              border: isOpen ? '1px solid rgba(19, 50, 141,0.2)' : '1px solid #EFEFEF',
-              borderLeft: isOpen ? '3px solid #13328D' : '1px solid #EFEFEF',
-              overflow: 'hidden',
-              transition: 'border-color 0.2s ease',
-            }}
-          >
+          <div key={i} className="tw-faq-item" data-open={isOpen}>
             <button
+              type="button"
+              className="tw-faq-q"
+              aria-expanded={isOpen}
+              aria-controls={panelId}
               onClick={() => setOpen(isOpen ? null : i)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '20px 24px',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                textAlign: 'left',
-                gap: '16px',
-              }}
             >
-              <span style={{
-                fontSize: '15px',
-                fontWeight: 600,
-                color: '#111111',
-                lineHeight: 1.4,
-              }}>
-                {item.question}
-              </span>
-              <span style={{
-                flexShrink: 0,
-                fontSize: '20px',
-                color: '#13328D',
-                transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.25s ease',
-                lineHeight: 1,
-              }}>
-                ↓
-              </span>
+              <span>{item.question}</span>
+              <i className="tw-faq-icon" aria-hidden="true"><Plus size={18} /></i>
             </button>
-            <div style={{
-              maxHeight: isOpen ? '400px' : '0',
-              overflow: 'hidden',
-              transition: 'max-height 0.3s ease',
-            }}>
-              <p style={{
-                padding: '0 24px 20px',
-                fontSize: '14px',
-                color: '#6B7280',
-                lineHeight: 1.7,
-              }}>
-                {item.answer}
-              </p>
+            <div className="tw-faq-a" id={panelId} role="region">
+              <div>
+                <p>{item.answer}</p>
+              </div>
             </div>
           </div>
         )
