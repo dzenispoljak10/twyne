@@ -149,7 +149,7 @@ export default function Hero() {
           <div className="browser">
             <div className="browser-bar"><i /><i /><i /></div>
             <div className="tw-shot">
-              <Image src="/projekte/screenshots/swissbosnian-network.png" alt="" fill sizes="50vw" style={{ objectFit: 'cover', objectPosition: 'top' }} />
+              <Image src="/projekte/screenshots/friedlibike.png" alt="" fill sizes="50vw" style={{ objectFit: 'cover', objectPosition: 'top' }} />
             </div>
           </div>
         </div>
@@ -157,7 +157,7 @@ export default function Hero() {
           <div className="browser">
             <div className="browser-bar"><i /><i /><i /></div>
             <div className="tw-shot">
-              <Image src="/projekte/screenshots/nobilis-tuning.png" alt="" fill sizes="50vw" style={{ objectFit: 'cover', objectPosition: 'top' }} />
+              <Image src="/projekte/screenshots/aareforge.png" alt="" fill sizes="50vw" style={{ objectFit: 'cover', objectPosition: 'top' }} />
             </div>
           </div>
         </div>

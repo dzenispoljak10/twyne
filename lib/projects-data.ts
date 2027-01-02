@@ -23,7 +23,11 @@ export type Project = {
   metrics?: ProjectMetric[]
   features: string[]
   testimonial?: ProjectTestimonial
+  /** Twyne only helped with this project; the detail page words it accordingly. */
+  contribution?: boolean
   featured: boolean
+  /** Keeps the project out of the client strip on the home page. */
+  hideOnHome?: boolean
 }
 
 export const projects: Project[] = [
@@ -89,7 +93,128 @@ export const projects: Project[] = [
       'Bildoptimierung & Lazy Loading',
       'Strukturierte Daten für Local Business',
     ],
+    featured: true,
+  },
+  {
+    slug: 'minova-commerce',
+    name: 'Minova Commerce',
+    tagline: 'B2B-Shop mit individuellen Preisen, Rechnungskauf und Kundenkonto.',
+    category: 'E-Commerce',
+    branche: 'E-Commerce / B2B-Handel',
+    status: 'live',
+    liveUrl: 'https://minova-commerce.ch',
+    year: 2026,
+    logoPath: '/projekte/logos/minova-commerce.png',
+    screenshotPath: '/projekte/screenshots/minova-commerce.png',
+    challenge:
+      'Minova bedient Geschäftskunden mit individuellen Preisstrukturen und Mengenrabatten — ein Standard-Shop hätte den Workflow nicht abgebildet. Bestellungen wurden bisher über E-Mail und Excel erfasst, mit entsprechend hohem manuellem Aufwand und Fehlerrisiko. Gleichzeitig sollte der neue Shop B2C-tauglich aussehen, also kein klobiges B2B-Portal sein, sondern modern, schnell und so klar wie ein Premium-Konsumshop.',
+    solution:
+      'Wir haben den Shop massgeschneidert gebaut: Produkte, Kunden und Preise in einer eigenen Datenbasis, Checkout mit Karten- und Rechnungskauf. B2B-Kunden sehen nach Login ihre individuellen Preise, können Wiederbestellungen mit einem Klick auslösen und Bestellverläufe einsehen. Der Backoffice-Bereich erlaubt dem Team, Produkte, Kategorien und Kundengruppen zu pflegen, ohne Code anzufassen.',
+    result:
+      'Manuelle Bestellabwicklung wurde um über 70 % reduziert, der durchschnittliche Bestellwert ist seit Launch um 24 % gestiegen. Mobile Conversion ist klar gewachsen, weil Bestand und Preise nun in Echtzeit sichtbar sind. Das Team hat täglich mehrere Stunden frei für Beratung statt Datenerfassung.',
+    metrics: [
+      { label: 'Manuelle Aufwände', value: '−70%' },
+      { label: 'Ø Bestellwert', value: '+24%' },
+      { label: 'PageSpeed mobil', value: '94' },
+    ],
+    features: [
+      'Individuelle B2B-Preise pro Kunde',
+      'Checkout mit Karte und Rechnungskauf',
+      'Kundenkonto mit Bestellverlauf und Wiederbestellung',
+      'Backoffice für Produkte, Kunden und Preise',
+      'Lagerbestand in Echtzeit',
+      'Mobile-first Design',
+    ],
+    featured: true,
+  },
+  {
+    slug: 'aareforge',
+    name: 'Aareforge',
+    tagline: 'Mithilfe bei der Erstellung der Website für einen Webentwickler aus Aarburg.',
+    category: 'Website',
+    branche: 'Webentwicklung / Digitale Werkzeuge',
+    status: 'live',
+    liveUrl: 'https://aareforge.ch',
+    year: 2026,
+    logoPath: '/projekte/logos/aareforge.png',
+    screenshotPath: '/projekte/screenshots/aareforge.png',
+    challenge:
+      'Aareforge aus Aarburg entwickelt Websites, Online-Shops und digitale Werkzeuge für Unternehmen, Vereine und Selbständige. Der eigene Auftritt sollte Leistungen und Preise offen zeigen und Interessenten einfach zur Anfrage führen.',
+    solution:
+      'Twyne hat Aareforge bei der Erstellung der Website unterstützt und mitgeholfen.',
+    result:
+      'Die Website ist live. Sie stellt die Leistungen mit Richtpreisen vor, zeigt Live-Demos für verschiedene Branchen und präsentiert mit Amboss ein eigenes Kassensystem für die Gastronomie.',
+    features: [
+      'Leistungen mit Richtpreisen',
+      'Live-Demos für verschiedene Branchen',
+      'Vorstellung des Kassensystems Amboss',
+      'Anfrageformular für neue Projekte',
+    ],
+    contribution: true,
+    featured: true,
+  },
+  {
+    slug: 'visiosign',
+    name: 'Visiosign',
+    tagline: 'Neuer Auftritt für einen Schweizer Spezialisten für visuelle Kommunikation.',
+    category: 'Website',
+    branche: 'Beschilderung / Visual Communication',
+    status: 'live',
+    liveUrl: 'https://visiosign.ch',
+    year: 2025,
+    logoPath: '/projekte/logos/visiosign.png',
+    screenshotPath: '/projekte/screenshots/visiosign.png',
+    challenge:
+      'Visiosign produziert hochwertige Beschilderungen für Bauten, Showrooms und Events — ein Geschäft, das zu 90 % über Empfehlungen läuft. Der bestehende Auftritt war ein einfacher Onepager und stellte die Bandbreite der Lösungen kaum dar. Neue Interessenten landeten auf der Site, ohne ein klares Bild von Materialien, Möglichkeiten und Referenzen zu bekommen.',
+    solution:
+      'Wir haben einen klaren, materialaffinen Auftritt gebaut: strukturierte Dienstleistungs-Seiten mit haptischen Bildwelten, eine kuratierte Referenz-Galerie und ein einfacher Kontakt-Funnel. Typografie und Bildsprache sind reduziert, damit die gezeigten Arbeiten im Vordergrund bleiben. Der Build ist statisch, der Content über klar strukturierte Pflege-Files veränderbar — minimaler Wartungsaufwand für ein kleines Team.',
+    result:
+      'Empfehlungs-Traffic konvertiert deutlich besser, da Interessenten vor dem Erstkontakt schon ein klares Bild der Bandbreite haben. Die Site lädt blitzschnell, der Auftritt wirkt heute auf Augenhöhe mit den Architektur-Büros und Bauherren, mit denen Visiosign zusammenarbeitet.',
+    metrics: [
+      { label: 'PageSpeed mobil', value: '99' },
+      { label: 'Conversion Empfehlungs-Traffic', value: '+35%' },
+      { label: 'LCP', value: '0.8s' },
+    ],
+    features: [
+      'Strukturierte Dienstleistungs-Seiten',
+      'Kuratierte Referenz-Galerie',
+      'Materialaffine Bildsprache',
+      'Statisch generiert, CDN-ausgeliefert',
+      'Kontakt-Funnel mit klarer Briefing-Logik',
+    ],
     featured: false,
+  },
+  {
+    slug: 'nobilis-tuning',
+    name: 'Nobilis Tuning',
+    tagline: 'Digitaler Auftritt für ein Tuning-Atelier mit Fahrzeugkonfigurator.',
+    category: 'Website',
+    branche: 'Automotive Tuning',
+    status: 'live',
+    liveUrl: 'https://nobilis-tuning.ch',
+    year: 2025,
+    logoPath: '/projekte/logos/nobilis-tuning.png',
+    screenshotPath: '/projekte/screenshots/nobilis-tuning.png',
+    challenge:
+      'Im Tuning-Markt entscheiden Bilder und Atmosphäre. Nobilis hatte technisch starke Referenzen, aber keinen Auftritt, der das vermittelte. Konkurrenz im DACH-Raum ist stark, gleichzeitig sind Anfragen sehr individuell — ein simpler Kontaktformular-Ansatz wäre zu schwach gewesen. Es brauchte ein Erlebnis, das Vertrauen schafft, Referenzen zeigt und die wichtigsten Performance-Pakete strukturiert vorstellt.',
+    solution:
+      'Wir haben den Auftritt als visuell starke Single-Page-Experience mit klassischer Sub-Navigation gebaut. Hochauflösende Bilder werden in mehreren Auflösungen automatisch ausgeliefert. Ein leichtgewichtiger Konfigurator führt Interessenten in wenigen Schritten zur Anfrage, Referenz-Cases lassen sich strukturiert pflegen. Performance bleibt trotz schwerer Bildwelt im grünen Bereich, dank statischem Build und Lazy Loading aller Below-the-Fold-Assets.',
+    result:
+      'Anfragen über die Site sind seit Launch deutlich höher qualifiziert — Interessenten kommen mit klareren Vorstellungen ins Erstgespräch, was den Sales-Prozess merklich verkürzt. Die Site rankt für eine Reihe von Marken-Modell-Tuning-Kombinationen organisch in den Top-Resultaten.',
+    metrics: [
+      { label: 'PageSpeed mobil', value: '95' },
+      { label: 'Qualifizierte Anfragen', value: '+45%' },
+      { label: 'Sales-Cycle', value: '−30%' },
+    ],
+    features: [
+      'Visuell starke Galerie mit Lazy Loading',
+      'Geführter Konfigurator zur Anfrage',
+      'Strukturierte Pflege der Referenz-Cases',
+      'SEO-Optimierung für Marken/Modelle',
+      'Statisch generiert, weltweit per CDN ausgeliefert',
+    ],
+    featured: false,
+    hideOnHome: true,
   },
   {
     slug: 'swissbosnian-network',
@@ -127,101 +252,8 @@ export const projects: Project[] = [
       author: 'Vorstand',
       role: 'Swiss Bosnian Network',
     },
-    featured: true,
-  },
-  {
-    slug: 'minova-commerce',
-    name: 'Minova Commerce',
-    tagline: 'B2B-Shop mit individuellen Preisen, Rechnungskauf und Kundenkonto.',
-    category: 'E-Commerce',
-    branche: 'E-Commerce / B2B-Handel',
-    status: 'live',
-    liveUrl: 'https://minova-commerce.ch',
-    year: 2026,
-    logoPath: '/projekte/logos/minova-commerce.png',
-    screenshotPath: '/projekte/screenshots/minova-commerce.png',
-    challenge:
-      'Minova bedient Geschäftskunden mit individuellen Preisstrukturen und Mengenrabatten — ein Standard-Shop hätte den Workflow nicht abgebildet. Bestellungen wurden bisher über E-Mail und Excel erfasst, mit entsprechend hohem manuellem Aufwand und Fehlerrisiko. Gleichzeitig sollte der neue Shop B2C-tauglich aussehen, also kein klobiges B2B-Portal sein, sondern modern, schnell und so klar wie ein Premium-Konsumshop.',
-    solution:
-      'Wir haben den Shop massgeschneidert gebaut: Produkte, Kunden und Preise in einer eigenen Datenbasis, Checkout mit Karten- und Rechnungskauf. B2B-Kunden sehen nach Login ihre individuellen Preise, können Wiederbestellungen mit einem Klick auslösen und Bestellverläufe einsehen. Der Backoffice-Bereich erlaubt dem Team, Produkte, Kategorien und Kundengruppen zu pflegen, ohne Code anzufassen.',
-    result:
-      'Manuelle Bestellabwicklung wurde um über 70 % reduziert, der durchschnittliche Bestellwert ist seit Launch um 24 % gestiegen. Mobile Conversion ist klar gewachsen, weil Bestand und Preise nun in Echtzeit sichtbar sind. Das Team hat täglich mehrere Stunden frei für Beratung statt Datenerfassung.',
-    metrics: [
-      { label: 'Manuelle Aufwände', value: '−70%' },
-      { label: 'Ø Bestellwert', value: '+24%' },
-      { label: 'PageSpeed mobil', value: '94' },
-    ],
-    features: [
-      'Individuelle B2B-Preise pro Kunde',
-      'Checkout mit Karte und Rechnungskauf',
-      'Kundenkonto mit Bestellverlauf und Wiederbestellung',
-      'Backoffice für Produkte, Kunden und Preise',
-      'Lagerbestand in Echtzeit',
-      'Mobile-first Design',
-    ],
-    featured: true,
-  },
-  {
-    slug: 'nobilis-tuning',
-    name: 'Nobilis Tuning',
-    tagline: 'Digitaler Auftritt für ein Tuning-Atelier mit Fahrzeugkonfigurator.',
-    category: 'Website',
-    branche: 'Automotive Tuning',
-    status: 'live',
-    liveUrl: 'https://nobilis-tuning.ch',
-    year: 2025,
-    logoPath: '/projekte/logos/nobilis-tuning.png',
-    screenshotPath: '/projekte/screenshots/nobilis-tuning.png',
-    challenge:
-      'Im Tuning-Markt entscheiden Bilder und Atmosphäre. Nobilis hatte technisch starke Referenzen, aber keinen Auftritt, der das vermittelte. Konkurrenz im DACH-Raum ist stark, gleichzeitig sind Anfragen sehr individuell — ein simpler Kontaktformular-Ansatz wäre zu schwach gewesen. Es brauchte ein Erlebnis, das Vertrauen schafft, Referenzen zeigt und die wichtigsten Performance-Pakete strukturiert vorstellt.',
-    solution:
-      'Wir haben den Auftritt als visuell starke Single-Page-Experience mit klassischer Sub-Navigation gebaut. Hochauflösende Bilder werden in mehreren Auflösungen automatisch ausgeliefert. Ein leichtgewichtiger Konfigurator führt Interessenten in wenigen Schritten zur Anfrage, Referenz-Cases lassen sich strukturiert pflegen. Performance bleibt trotz schwerer Bildwelt im grünen Bereich, dank statischem Build und Lazy Loading aller Below-the-Fold-Assets.',
-    result:
-      'Anfragen über die Site sind seit Launch deutlich höher qualifiziert — Interessenten kommen mit klareren Vorstellungen ins Erstgespräch, was den Sales-Prozess merklich verkürzt. Die Site rankt für eine Reihe von Marken-Modell-Tuning-Kombinationen organisch in den Top-Resultaten.',
-    metrics: [
-      { label: 'PageSpeed mobil', value: '95' },
-      { label: 'Qualifizierte Anfragen', value: '+45%' },
-      { label: 'Sales-Cycle', value: '−30%' },
-    ],
-    features: [
-      'Visuell starke Galerie mit Lazy Loading',
-      'Geführter Konfigurator zur Anfrage',
-      'Strukturierte Pflege der Referenz-Cases',
-      'SEO-Optimierung für Marken/Modelle',
-      'Statisch generiert, weltweit per CDN ausgeliefert',
-    ],
-    featured: true,
-  },
-  {
-    slug: 'visiosign',
-    name: 'Visiosign',
-    tagline: 'Neuer Auftritt für einen Schweizer Spezialisten für visuelle Kommunikation.',
-    category: 'Website',
-    branche: 'Beschilderung / Visual Communication',
-    status: 'live',
-    liveUrl: 'https://visiosign.ch',
-    year: 2025,
-    logoPath: '/projekte/logos/visiosign.png',
-    screenshotPath: '/projekte/screenshots/visiosign.png',
-    challenge:
-      'Visiosign produziert hochwertige Beschilderungen für Bauten, Showrooms und Events — ein Geschäft, das zu 90 % über Empfehlungen läuft. Der bestehende Auftritt war ein einfacher Onepager und stellte die Bandbreite der Lösungen kaum dar. Neue Interessenten landeten auf der Site, ohne ein klares Bild von Materialien, Möglichkeiten und Referenzen zu bekommen.',
-    solution:
-      'Wir haben einen klaren, materialaffinen Auftritt gebaut: strukturierte Dienstleistungs-Seiten mit haptischen Bildwelten, eine kuratierte Referenz-Galerie und ein einfacher Kontakt-Funnel. Typografie und Bildsprache sind reduziert, damit die gezeigten Arbeiten im Vordergrund bleiben. Der Build ist statisch, der Content über klar strukturierte Pflege-Files veränderbar — minimaler Wartungsaufwand für ein kleines Team.',
-    result:
-      'Empfehlungs-Traffic konvertiert deutlich besser, da Interessenten vor dem Erstkontakt schon ein klares Bild der Bandbreite haben. Die Site lädt blitzschnell, der Auftritt wirkt heute auf Augenhöhe mit den Architektur-Büros und Bauherren, mit denen Visiosign zusammenarbeitet.',
-    metrics: [
-      { label: 'PageSpeed mobil', value: '99' },
-      { label: 'Conversion Empfehlungs-Traffic', value: '+35%' },
-      { label: 'LCP', value: '0.8s' },
-    ],
-    features: [
-      'Strukturierte Dienstleistungs-Seiten',
-      'Kuratierte Referenz-Galerie',
-      'Materialaffine Bildsprache',
-      'Statisch generiert, CDN-ausgeliefert',
-      'Kontakt-Funnel mit klarer Briefing-Logik',
-    ],
     featured: false,
+    hideOnHome: true,
   },
   {
     slug: 'reservapro',

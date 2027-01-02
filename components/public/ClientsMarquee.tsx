@@ -3,10 +3,10 @@ import { projects } from '@/lib/projects-data'
 
 /** Running strip with the clients behind the live projects (data: lib/projects-data.ts). */
 export default function ClientsMarquee() {
-  const clients = projects.filter((p) => p.status === 'live')
+  const clients = projects.filter((p) => p.status === 'live' && !p.hideOnHome)
   if (clients.length === 0) return null
-  // Rendered twice for a seamless loop; the copy is hidden from assistive technology
-  const loop = [...clients, ...clients]
+  // An even number of copies keeps the loop seamless and fills wide screens; the copies are hidden from assistive technology
+  const loop = [...clients, ...clients, ...clients, ...clients]
 
   return (
     <section style={{ background: '#060A1C', padding: '0 0 clamp(40px, 5vw, 64px)' }} aria-label="Ausgewählte Kunden">
@@ -17,7 +17,7 @@ export default function ClientsMarquee() {
       `}</style>
       <p className="tw-clients-label">Ausgewählte Kunden</p>
       <div className="marquee">
-        <div className="marquee-track">
+        <div className="marquee-track" style={{ animationDuration: '60s' }}>
           {loop.map((c, i) => (
             <span key={`${c.slug}-${i}`} className="tw-client" aria-hidden={i >= clients.length}>
               <span className="tw-client-logo">

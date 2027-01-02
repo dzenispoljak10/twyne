@@ -52,7 +52,7 @@ export default async function ProjectDetailPage({ params }: Props) {
     '@type': 'CreativeWork',
     name: project.name,
     description: project.tagline,
-    creator: { '@type': 'Organization', name: 'Twyne', url: 'https://twyne.ch' },
+    [project.contribution ? 'contributor' : 'creator']: { '@type': 'Organization', name: 'Twyne', url: 'https://twyne.ch' },
     dateCreated: String(project.year),
     url: `https://twyne.ch/projekte/${project.slug}`,
     image: showScreenshot ? `https://twyne.ch${project.screenshotPath}` : `https://twyne.ch${project.logoPath}`,
@@ -60,7 +60,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   const story = [
     { no: '01', title: 'Die Herausforderung', body: project.challenge },
-    { no: '02', title: 'Unsere Lösung', body: project.solution },
+    { no: '02', title: project.contribution ? 'Unser Beitrag' : 'Unsere Lösung', body: project.solution },
     { no: '03', title: 'Das Ergebnis', body: project.result },
   ]
 
@@ -69,6 +69,7 @@ export default async function ProjectDetailPage({ params }: Props) {
     { label: 'Kategorie', value: project.category },
     { label: 'Status', value: isLive ? 'Live' : 'Konzept' },
     { label: 'Jahr', value: String(project.year) },
+    ...(project.contribution ? [{ label: 'Rolle', value: 'Mithilfe bei der Erstellung' }] : []),
   ]
 
   return (
@@ -265,7 +266,11 @@ export default async function ProjectDetailPage({ params }: Props) {
                   Umfang
                 </span>
                 <h2 className="h-section animate-on-scroll" data-delay="1">
-                  Was wir <span className="serif text-navy">gebaut</span> haben
+                  {project.contribution ? (
+                    <>Was die Website <span className="serif text-navy">bietet</span></>
+                  ) : (
+                    <>Was wir <span className="serif text-navy">gebaut</span> haben</>
+                  )}
                 </h2>
               </div>
               <div className="card card-paper tw-pdetail-features animate-on-scroll" data-delay="2">

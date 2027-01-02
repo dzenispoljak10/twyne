@@ -53,7 +53,7 @@ export default function ProjektCard({ project }: { project: Project }) {
         <p className="tw-pcard-branche">{project.branche}</p>
         <h3 className="h-card" style={{ fontSize: '22px', marginBottom: '8px' }}>{project.name}</h3>
         <p className="copy-sm">{project.tagline}</p>
-        <div className="tw-pcard-meta">{project.category} · {project.year}</div>
+        <div className="tw-pcard-meta">{project.category} · {project.year}{project.contribution ? ' · Mithilfe' : ''}</div>
       </div>
     </Link>
   )
